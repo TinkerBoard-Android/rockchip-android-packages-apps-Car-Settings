@@ -83,6 +83,8 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
     private final Handler mUiHandler;
     private final Executor mExecutor;
     private int mZoneId;
+    private CarAudioManager mCarAudioManager;
+    private Context mContext;
 
     // only handle stream_music
     private void syncCarVolumeToSystemVolume(int zoneId, int volumeGroupId) {
@@ -98,7 +100,7 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
         int maxCarVolume = mCarAudioManager.getGroupMaxVolume(zoneId, volumeGroupId);
         int transCarVolume = minCarVolume + (int)((float)(currentStreamVolume  - minStreamVolume) / (float)(maxStreamVolume - minStreamVolume) * (maxCarVolume - minCarVolume));
         if (Math.abs(transCarVolume - currentCarVolume) > 1) {
-            setGroupVolume(zoneId, volumeGroupId, transCarVolume);
+            setGroupVolume(volumeGroupId, transCarVolume);
         }
 
     }
@@ -147,9 +149,6 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
             updateVolumeGroupForEvents(volumeGroupEvents);
         }
     };
-
-    private CarAudioManager mCarAudioManager;
-    private Context mContext;
 
     public VolumeSettingsPreferenceController(Context context, String preferenceKey,
             FragmentController fragmentController, CarUxRestrictions uxRestrictions) {
@@ -292,6 +291,7 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
         CarAudioManager carAudioManager = getCarAudioManager();
         try {
             if (carAudioManager != null) {
+                syncCarVolumeToSystemVolume(zoneId, volumeGroupId);
                 preference.setValue(carAudioManager.getGroupVolume(zoneId, volumeGroupId));
                 preference.setMin(carAudioManager.getGroupMinVolume(zoneId, volumeGroupId));
                 preference.setMax(carAudioManager.getGroupMaxVolume(zoneId, volumeGroupId));
@@ -309,8 +309,8 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
             int prefGroup = pref.getExtras().getInt(VOLUME_GROUP_KEY);
             int prefUsage = pref.getExtras().getInt(VOLUME_USAGE_KEY);
             int newVolume = (Integer) newValue;
+            syncSystemVolumeToCarVolume(zoneId, prefGroup, newVolume);
             setGroupVolume(prefGroup, newVolume);
-
             if (carAudioManager != null
                     && (!carAudioManager.isAudioFeatureEnabled(AUDIO_FEATURE_DYNAMIC_ROUTING)
                     || !carAudioManager.isPlaybackOnVolumeGroupActive(zoneId, volumeGroupId))) {
