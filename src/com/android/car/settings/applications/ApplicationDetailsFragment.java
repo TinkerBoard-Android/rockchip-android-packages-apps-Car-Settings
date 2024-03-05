@@ -36,13 +36,15 @@ import com.android.settingslib.applications.ApplicationsState;
 public class ApplicationDetailsFragment extends SettingsFragment {
     private static final Logger LOG = new Logger(ApplicationDetailsFragment.class);
     public static final String EXTRA_PACKAGE_NAME = "extra_package_name";
+    public static final String EXTRA_APP_ENTRY_UID = "extra_app_entry_uid";
 
     private PackageManager mPm;
 
     private String mPackageName;
-    private PackageInfo mPackageInfo;
+    static private PackageInfo mPackageInfo;
     private ApplicationsState mAppState;
     private ApplicationsState.AppEntry mAppEntry;
+    private int mAppEntryUid = -1;
 
     /** Creates an instance of this fragment, passing packageName as an argument. */
     public static ApplicationDetailsFragment getInstance(String packageName) {
@@ -66,6 +68,7 @@ public class ApplicationDetailsFragment extends SettingsFragment {
 
         // These should be loaded before onCreate() so that the controller operates as expected.
         mPackageName = getArguments().getString(EXTRA_PACKAGE_NAME);
+        mAppEntryUid = getArguments().getInt(EXTRA_APP_ENTRY_UID, -1);
 
         mAppState = ApplicationsState.getInstance(requireActivity().getApplication());
 
@@ -80,7 +83,9 @@ public class ApplicationDetailsFragment extends SettingsFragment {
         use(NotificationsPreferenceController.class,
                 R.string.pk_application_details_notifications).setPackageInfo(mPackageInfo);
         use(PermissionsPreferenceController.class,
-                R.string.pk_application_details_permissions).setPackageName(mPackageName);
+                R.string.pk_application_details_permissions)
+                .setAppEntry(mAppEntry)
+                .setPackageName(mPackageName);
         use(StoragePreferenceController.class,
                 R.string.pk_application_details_storage)
                 .setAppEntry(mAppEntry).setAppState(mAppState).setPackageName(mPackageName);
@@ -89,18 +94,30 @@ public class ApplicationDetailsFragment extends SettingsFragment {
                 .setPackageInfo(mPackageInfo);
         use(HibernationSwitchPreferenceController.class,
                 R.string.pk_hibernation_switch)
+                .setUserId(UserHandle.getUserId(mAppEntry.info.uid))
                 .setPackageName(mPackageName);
         use(VersionPreferenceController.class,
                 R.string.pk_application_details_version).setPackageInfo(mPackageInfo);
     }
 
+    public void setAppEntry(ApplicationsState.AppEntry appEntry) {
+        mAppEntry = appEntry;
+    }
+
+    public ApplicationsState.AppEntry getAppEntry() {
+        return mAppEntry;
+    }
+
     private void retrieveAppEntry() {
-        mAppEntry = mAppState.getEntry(mPackageName, UserHandle.myUserId());
+        if (mAppEntry == null) {
+            mAppEntry = mAppState.getEntry(mPackageName, mAppEntryUid > 0 ? UserHandle.getUserId(mAppEntryUid) : UserHandle.myUserId());
+        }
         if (mAppEntry != null) {
             try {
-                mPackageInfo = mPm.getPackageInfo(mPackageName,
+                mPackageInfo = mPm.getPackageInfoAsUser(mPackageName,
                         PackageManager.MATCH_DISABLED_COMPONENTS | PackageManager.MATCH_ANY_USER
-                                | PackageManager.GET_SIGNATURES | PackageManager.GET_PERMISSIONS);
+                                | PackageManager.GET_SIGNATURES | PackageManager.GET_PERMISSIONS,
+                        UserHandle.getUserId(mAppEntry.info.uid));
             } catch (PackageManager.NameNotFoundException e) {
                 LOG.e("Exception when retrieving package:" + mPackageName, e);
                 mPackageInfo = null;

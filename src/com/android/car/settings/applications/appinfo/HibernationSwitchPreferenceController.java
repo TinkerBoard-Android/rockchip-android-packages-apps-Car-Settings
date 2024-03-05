@@ -27,6 +27,7 @@ import android.app.AppOpsManager;
 import android.car.drivingstate.CarUxRestrictions;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.os.UserHandle;
 import android.text.TextUtils;
 import android.util.Slog;
 
@@ -47,6 +48,7 @@ public final class HibernationSwitchPreferenceController
     private int mPackageUid;
     private boolean mIsPackageSet;
     private boolean mIsPackageExemptByDefault;
+    private int mUserId = -1;
 
     public HibernationSwitchPreferenceController(Context context, String preferenceKey,
             FragmentController fragmentController,
@@ -91,7 +93,8 @@ public final class HibernationSwitchPreferenceController
         // Q- packages exempt by default, except R- on Auto since Auto-Revoke was skipped in R
         int maxTargetSdkVersionForExemptApps = android.os.Build.VERSION_CODES.R;
         try {
-            mPackageUid = packageManager.getPackageUid(packageName, /* flags= */ 0);
+            mPackageUid = packageManager.getPackageUidAsUser(packageName, /* flags= */ 0,
+                    mUserId > 0 ? mUserId : UserHandle.myUserId());
             mIsPackageExemptByDefault = packageManager.getTargetSdkVersion(packageName)
                     <= maxTargetSdkVersionForExemptApps;
             mIsPackageSet = true;
@@ -99,6 +102,11 @@ public final class HibernationSwitchPreferenceController
             Slog.w(TAG, "Package [" + mPackageName + "] is not found!");
             mIsPackageSet = false;
         }
+    }
+
+    public HibernationSwitchPreferenceController setUserId(int userId) {
+        this.mUserId = userId;
+        return this;
     }
 
     @Override

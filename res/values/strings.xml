@@ -39,6 +39,7 @@
     <string name="network_and_internet">Network &amp; internet</string>
     <!-- Mobile network settings [CHAR LIMIT=30] -->
     <string name="mobile_network_settings">Mobile network</string>
+    <string name="usb_network_settings">USB network</string>
     <!-- Summary of the 'Mobile network' item on the Network & internet page when there is more than
          one mobile service configured (aka "dual SIM") - it shows a count of SIM/eSIM and tapping
          it leads to a page showing a list of the mobile service subscriptions. (ICU syntax)
@@ -2170,4 +2171,14 @@
     <string name="camera_settings_recent_requests_view_all_title">View all</string>
     <!-- Camera settings, loading the number of apps which have camera permission [CHAR LIMIT=30] -->
     <string name="camera_settings_loading_app_permission_stats">Loading\u2026</string>
+    <!-- Keywords for setting screen for controlling apps that can install other apps on device -->
+    <string name="keywords_install_other_apps">install apps unknown sources</string>
+    <!-- Warning that appears below the unknown sources switch in settings -->
+    <string name="install_all_warning">
+        Your device and personal data are more vulnerable
+        to attack by unknown apps. By installing apps from
+        this source, you agree that you are responsible for
+        any damage to your device or loss of data that may
+        result from their use.
+    </string>
 </resources>

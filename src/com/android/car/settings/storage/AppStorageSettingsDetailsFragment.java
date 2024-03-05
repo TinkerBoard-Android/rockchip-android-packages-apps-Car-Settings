@@ -75,10 +75,14 @@ public class AppStorageSettingsDetailsFragment extends SettingsFragment {
     @Override
     public void onAttach(Context context) {
         super.onAttach(context);
-        mUserId = UserHandle.myUserId();
         mPackageName = getArguments().getString(EXTRA_PACKAGE_NAME);
         mAppState = ApplicationsState.getInstance(requireActivity().getApplication());
-        mAppEntry = mAppState.getEntry(mPackageName, mUserId);
+        if (mAppEntry == null) {
+            mUserId = UserHandle.myUserId();
+            mAppEntry = mAppState.getEntry(mPackageName, mUserId);
+        } else {
+            mUserId = UserHandle.getUserId(mAppEntry.info.uid);
+        }
         StorageStatsSource storageStatsSource = new StorageStatsSource(context);
         StorageStatsSource.AppStorageStats stats = null;
         mPackageManager = context.getPackageManager();
@@ -122,5 +126,14 @@ public class AppStorageSettingsDetailsFragment extends SettingsFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         enableRotaryScroll();
+    }
+
+    public AppStorageSettingsDetailsFragment setAppEntry(ApplicationsState.AppEntry appEntry) {
+        mAppEntry = appEntry;
+        return this;
+    }
+
+    public ApplicationsState.AppEntry getAppEntry() {
+        return mAppEntry;
     }
 }

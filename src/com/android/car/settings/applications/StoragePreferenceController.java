@@ -89,7 +89,6 @@ public class StoragePreferenceController extends PreferenceController<Preference
         return Preference.class;
     }
 
-
     /** Sets the {@link ApplicationsState.AppEntry} which is used to load the app size. */
     public StoragePreferenceController setAppEntry(ApplicationsState.AppEntry appEntry) {
         mAppEntry = appEntry;
@@ -151,12 +150,14 @@ public class StoragePreferenceController extends PreferenceController<Preference
     @Override
     protected boolean handlePreferenceClicked(Preference preference) {
         getFragmentController().launchFragment(
-                AppStorageSettingsDetailsFragment.getInstance(mPackageName));
+                AppStorageSettingsDetailsFragment.getInstance(mPackageName).setAppEntry(mAppEntry));
         return true;
     }
 
     // TODO(b/201351382): Remove after SettingsLib investigation
     private void refreshAppEntry() {
-        mAppEntry = mApplicationsState.getEntry(mPackageName, UserHandle.myUserId());
+        if (mAppEntry == null) {
+            mAppEntry = mApplicationsState.getEntry(mPackageName, UserHandle.myUserId());
+        }
     }
 }

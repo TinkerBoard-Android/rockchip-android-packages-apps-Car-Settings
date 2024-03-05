@@ -83,6 +83,7 @@ public abstract class ProfileDetailsBasePreferenceController<V extends Preferenc
         registerForProfileEvents();
 
         /* refresh UserInfo and UI only when restarting */
+        /* cherry-pick from Android 13 */
         if (mNeedToRefreshUserInfo) {
             refreshUserInfo();
             refreshUi();
@@ -95,6 +96,7 @@ public abstract class ProfileDetailsBasePreferenceController<V extends Preferenc
     @Override
     protected void onStopInternal() {
         unregisterForProfileEvents();
+        /* cherry-pick from Android 13 */
         mNeedToRefreshUserInfo = true;
     }
 

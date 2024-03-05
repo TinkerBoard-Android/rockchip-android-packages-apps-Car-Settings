@@ -19,16 +19,17 @@ package com.android.car.settings.sound;
 import static android.car.media.CarAudioManager.AUDIO_FEATURE_DYNAMIC_ROUTING;
 import static android.car.media.CarAudioManager.AUDIO_FEATURE_VOLUME_GROUP_EVENTS;
 import static android.car.media.CarAudioManager.AUDIO_FEATURE_VOLUME_GROUP_MUTING;
+import static android.car.media.CarAudioManager.PRIMARY_AUDIO_ZONE;
 import static android.car.media.CarVolumeGroupEvent.EVENT_TYPE_MUTE_CHANGED;
 import static android.car.media.CarVolumeGroupEvent.EVENT_TYPE_VOLUME_GAIN_INDEX_CHANGED;
 import static android.car.media.CarVolumeGroupEvent.EVENT_TYPE_VOLUME_MAX_INDEX_CHANGED;
 import static android.car.media.CarVolumeGroupEvent.EVENT_TYPE_VOLUME_MIN_INDEX_CHANGED;
 import static android.os.UserManager.DISALLOW_ADJUST_VOLUME;
+import static android.os.Process.myUid;
 
 import static com.android.car.settings.enterprise.ActionDisabledByAdminDialogFragment.DISABLED_BY_ADMIN_CONFIRM_DIALOG_TAG;
 import static com.android.car.settings.enterprise.EnterpriseUtils.hasUserRestrictionByDpm;
 import static com.android.car.settings.enterprise.EnterpriseUtils.hasUserRestrictionByUm;
-import static com.android.car.settings.sound.VolumeItemParser.VolumeItem;
 
 import android.car.CarNotConnectedException;
 import android.car.drivingstate.CarUxRestrictions;
@@ -36,6 +37,7 @@ import android.car.media.CarAudioManager;
 import android.car.media.CarVolumeGroupEvent;
 import android.car.media.CarVolumeGroupEventCallback;
 import android.car.media.CarVolumeGroupInfo;
+import android.media.AudioManager;
 import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
@@ -56,6 +58,7 @@ import com.android.car.settings.common.Logger;
 import com.android.car.settings.common.PreferenceController;
 import com.android.car.settings.common.SeekBarPreference;
 import com.android.car.settings.enterprise.EnterpriseUtils;
+import com.android.car.settings.sound.VolumeItemParser.VolumeItem;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -76,9 +79,45 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
     private final SparseArray<VolumeItem> mVolumeItems;
     private final List<VolumeSeekBarPreference> mVolumePreferences = new ArrayList<>();
     private final VolumeSettingsRingtoneManager mRingtoneManager;
-
+    private final AudioManager mAudioManager;
     private final Handler mUiHandler;
     private final Executor mExecutor;
+    private int mZoneId;
+
+    // only handle stream_music
+    private void syncCarVolumeToSystemVolume(int zoneId, int volumeGroupId) {
+        if (volumeGroupId != 0) {
+            return;
+        }
+        int streamType = AudioManager.STREAM_MUSIC;
+        int currentStreamVolume = mAudioManager.getStreamVolume(streamType);
+        int minStreamVolume = mAudioManager.getStreamMinVolume(streamType);
+        int maxStreamVolume = mAudioManager.getStreamMaxVolume(streamType);
+        int currentCarVolume = mCarAudioManager.getGroupVolume(zoneId, volumeGroupId);
+        int minCarVolume = mCarAudioManager.getGroupMinVolume(zoneId, volumeGroupId);
+        int maxCarVolume = mCarAudioManager.getGroupMaxVolume(zoneId, volumeGroupId);
+        int transCarVolume = minCarVolume + (int)((float)(currentStreamVolume  - minStreamVolume) / (float)(maxStreamVolume - minStreamVolume) * (maxCarVolume - minCarVolume));
+        if (Math.abs(transCarVolume - currentCarVolume) > 1) {
+            setGroupVolume(zoneId, volumeGroupId, transCarVolume);
+        }
+
+    }
+
+    private void syncSystemVolumeToCarVolume(int zoneId, int volumeGroupId, int carVolume) {
+        if (volumeGroupId != 0) {
+            return;
+        }
+        int streamType = AudioManager.STREAM_MUSIC;
+        int streamVolume = mAudioManager.getStreamVolume(streamType);
+        int minStreamVolume = mAudioManager.getStreamMinVolume(streamType);
+        int maxStreamVolume = mAudioManager.getStreamMaxVolume(streamType);
+        int minCarVolume = mCarAudioManager.getGroupMinVolume(zoneId, volumeGroupId);
+        int maxCarVolume = mCarAudioManager.getGroupMaxVolume(zoneId, volumeGroupId);
+        int transStreamVolume = minStreamVolume + (int)((float)(carVolume  - minCarVolume) / (float)(maxCarVolume - minCarVolume) * (maxStreamVolume - minStreamVolume));
+        if (Math.abs(transStreamVolume - streamVolume) > 1) {
+            mAudioManager.setStreamVolume(streamType, transStreamVolume, 0);
+        }
+    }
 
     @VisibleForTesting
     final CarAudioManager.CarVolumeCallback mVolumeChangeCallback =
@@ -109,10 +148,14 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
         }
     };
 
+    private CarAudioManager mCarAudioManager;
+    private Context mContext;
+
     public VolumeSettingsPreferenceController(Context context, String preferenceKey,
             FragmentController fragmentController, CarUxRestrictions uxRestrictions) {
         this(context, preferenceKey, fragmentController, uxRestrictions,
                 new VolumeSettingsRingtoneManager(context));
+        mContext = context;
     }
 
     @VisibleForTesting
@@ -120,20 +163,22 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
             FragmentController fragmentController, CarUxRestrictions uxRestrictions,
             VolumeSettingsRingtoneManager ringtoneManager) {
         super(context, preferenceKey, fragmentController, uxRestrictions);
+        mZoneId = PRIMARY_AUDIO_ZONE;
         mRingtoneManager = ringtoneManager;
+        mAudioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         mVolumeItems = VolumeItemParser.loadAudioUsageItems(context, carVolumeItemsXml());
         mUiHandler = new Handler(Looper.getMainLooper());
         mExecutor = context.getMainExecutor();
 
-        CarAudioManager carAudioManager = getCarAudioManager();
-        if (carAudioManager != null) {
+        mCarAudioManager = getCarAudioManager();
+        if (mCarAudioManager != null) {
             int zoneId = getMyAudioZoneId();
-            int volumeGroupCount = carAudioManager.getVolumeGroupCount(zoneId);
+            int volumeGroupCount = mCarAudioManager.getVolumeGroupCount(zoneId);
             cleanUpVolumePreferences();
             // Populates volume slider items from volume groups to UI.
             for (int groupId = 0; groupId < volumeGroupCount; groupId++) {
                 VolumeItem volumeItem = getVolumeItemForUsages(
-                        carAudioManager.getUsagesForVolumeGroupId(zoneId, groupId));
+                        mCarAudioManager.getUsagesForVolumeGroupId(zoneId, groupId));
                 VolumeSeekBarPreference volumePreference = createVolumeSeekBarPreference(
                         groupId, volumeItem.getUsage(), volumeItem.getIcon(),
                         volumeItem.getMuteIcon(), volumeItem.getTitle());
@@ -149,11 +194,11 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
                 mVolumePreferences.add(volumePreference);
             }
 
-            if (carAudioManager.isAudioFeatureEnabled(AUDIO_FEATURE_VOLUME_GROUP_EVENTS)) {
-                carAudioManager.registerCarVolumeGroupEventCallback(mExecutor,
+            if (mCarAudioManager.isAudioFeatureEnabled(AUDIO_FEATURE_VOLUME_GROUP_EVENTS)) {
+                mCarAudioManager.registerCarVolumeGroupEventCallback(mExecutor,
                         mCarVolumeGroupEventCallback);
             } else {
-                carAudioManager.registerCarVolumeCallback(mVolumeChangeCallback);
+                mCarAudioManager.registerCarVolumeCallback(mVolumeChangeCallback);
             }
         }
     }
@@ -163,14 +208,60 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
         return PreferenceGroup.class;
     }
 
+    @Override
+    protected void onStartInternal() {
+        if (mCarAudioManager == null) {
+            mCarAudioManager = getCarAudioManager();
+            if (mCarAudioManager != null) {
+                if (isAudioFeatureEnabled(AUDIO_FEATURE_DYNAMIC_ROUTING)) {
+                    int uid = myUid();
+                    mZoneId = getZoneIdForUid(uid);
+                }
+                int volumeGroupCount = mCarAudioManager.getVolumeGroupCount(mZoneId);
+                cleanUpVolumePreferences();
+                // Populates volume slider items from volume groups to UI.
+                for (int groupId = 0; groupId < volumeGroupCount; groupId++) {
+                    VolumeItem volumeItem = getVolumeItemForUsages(
+                            mCarAudioManager.getUsagesForVolumeGroupId(mZoneId, groupId));
+                    VolumeSeekBarPreference volumePreference = createVolumeSeekBarPreference(
+                            groupId, volumeItem.getUsage(), volumeItem.getIcon(),
+                            volumeItem.getMuteIcon(), volumeItem.getTitle());
+                    setClickableWhileDisabled(volumePreference, /* clickable= */ true, p -> {
+                        if (hasUserRestrictionByDpm(getContext(), DISALLOW_ADJUST_VOLUME)) {
+                            showActionDisabledByAdminDialog();
+                        } else {
+                            Toast.makeText(getContext(),
+                                    getContext().getString(R.string.action_unavailable),
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    });
+                    mVolumePreferences.add(volumePreference);
+                }
+                mCarAudioManager.registerCarVolumeCallback(mVolumeChangeCallback);
+            }
+        }
+    }
+
+    @Override
+    protected void onPauseInternal() {
+        cleanUpVolumePreferences();
+        refreshUi();
+    }
+
+    /** Disconnect from car on stop. */
+    @Override
+    protected void onStopInternal() {
+        cleanupAudioManager();
+    }
+
     /** Disconnect from car on destroy. */
     @Override
     protected void onDestroyInternal() {
-        cleanupAudioManager();
     }
 
     @Override
     protected void updateState(PreferenceGroup preferenceGroup) {
+        preferenceGroup.removeAll();
         for (SeekBarPreference preference : mVolumePreferences) {
             preferenceGroup.addPreference(preference);
         }
@@ -255,6 +346,34 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
         } catch (CarNotConnectedException e) {
             LOG.w("Ignoring volume change event because the car isn't connected", e);
         }
+    }
+
+    private void setGroupVolume(int zoneId, int volumeGroupId, int newVolume) {
+        try {
+            mCarAudioManager.setGroupVolume(zoneId, volumeGroupId, newVolume, /* flags= */ 0);
+        } catch (CarNotConnectedException e) {
+            LOG.w("Ignoring volume change event because the car isn't connected", e);
+        }
+    }
+
+    private int getZoneIdForUid(int uid) {
+        int zoneId = PRIMARY_AUDIO_ZONE;
+        try {
+            zoneId = mCarAudioManager.getZoneIdForUid(uid);
+        } catch (CarNotConnectedException e) {
+            LOG.w("getZoneIdForUid failed because the car isn't connected", e);
+        }
+        return zoneId;
+    }
+
+    private boolean isAudioFeatureEnabled(int audioFeature) {
+        boolean isAudioFeatureSupport = false;
+        try {
+            isAudioFeatureSupport = mCarAudioManager.isAudioFeatureEnabled(audioFeature);
+        } catch (CarNotConnectedException e) {
+            LOG.w("isAudioFeatureEnabled failed because the car isn't connected", e);
+        }
+        return isAudioFeatureSupport;
     }
 
     private void cleanupAudioManager() {

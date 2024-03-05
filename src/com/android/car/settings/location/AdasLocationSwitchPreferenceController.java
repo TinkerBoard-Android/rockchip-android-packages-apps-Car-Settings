@@ -148,13 +148,14 @@ public class AdasLocationSwitchPreferenceController extends
 
     @Override
     protected void onStopInternal() {
+        mPowerPolicyListener.release();
         getContext().unregisterReceiver(mAdasReceiver);
         getContext().unregisterReceiver(mLocationReceiver);
     }
 
     @Override
     protected void onDestroyInternal() {
-        mPowerPolicyListener.release();
+        /* mPowerPolicyListener.release(); */
     }
 
     /**

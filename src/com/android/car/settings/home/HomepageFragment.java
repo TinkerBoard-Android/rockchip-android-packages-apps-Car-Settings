@@ -16,11 +16,15 @@
 
 package com.android.car.settings.home;
 
+import android.app.ActivityManager;
 import android.car.drivingstate.CarUxRestrictions;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.UserManager;
 import android.provider.Settings;
+import android.util.Log;
+import android.view.Display;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.XmlRes;
@@ -41,11 +45,17 @@ public class HomepageFragment extends SettingsFragment {
     private static final int REQUEST_CODE = 501;
 
     private MenuItem mSearchButton;
+    private UserManager mUserManager;
 
     @Override
     @XmlRes
     protected int getPreferenceScreenResId() {
-        return R.xml.homepage_fragment;
+        mUserManager = (UserManager) getContext().getSystemService(UserManager.class);
+        if (mUserManager.isSystemUser() || mUserManager.isAdminUser()) {
+            return R.xml.homepage_fragment;
+        } else {
+            return R.xml.homepage_fragment_no_manager;
+        }
     }
 
     @Override
@@ -58,18 +68,25 @@ public class HomepageFragment extends SettingsFragment {
 
     @Override
     protected List<MenuItem> getToolbarMenuItems() {
+        if (mSearchButton ==  null) {
+            return null;
+        }
         return Collections.singletonList(mSearchButton);
     }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        mSearchButton = new MenuItem.Builder(getContext())
-                .setToSearch()
-                .setOnClickListener(i -> onSearchButtonClicked())
-                .setUxRestrictions(CarUxRestrictions.UX_RESTRICTIONS_NO_KEYBOARD)
-                .build();
+        mUserManager = (UserManager) getContext().getSystemService(UserManager.class);
+        if (mUserManager.isSystemUser() || mUserManager.isAdminUser()) {
+            mSearchButton = new MenuItem.Builder(getContext())
+                    .setToSearch()
+                    .setOnClickListener(i -> onSearchButtonClicked())
+                    .setUxRestrictions(CarUxRestrictions.UX_RESTRICTIONS_NO_KEYBOARD)
+                    .build();
+        } else {
+            Log.d("HomepageFragment", " current User = " + mUserManager.getUserHandle());
+        }
     }
 
     @Override

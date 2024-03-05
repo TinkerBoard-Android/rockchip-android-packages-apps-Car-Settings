@@ -94,7 +94,7 @@ public class NetworkPasswordPreferenceController extends
     }
 
     @Override
-    protected void onCreateInternal() {
+    protected void onStartInternal() {
         LocalBroadcastManager.getInstance(getContext()).registerReceiver(mNameChangeReceiver,
                 new IntentFilter(NetworkNamePreferenceController.ACTION_NAME_CHANGE));
         LocalBroadcastManager.getInstance(getContext()).registerReceiver(mSecurityChangeReceiver,
@@ -102,7 +102,7 @@ public class NetworkPasswordPreferenceController extends
     }
 
     @Override
-    protected void onDestroyInternal() {
+    protected void onStopInternal() {
         LocalBroadcastManager.getInstance(getContext()).unregisterReceiver(mNameChangeReceiver);
         LocalBroadcastManager.getInstance(getContext()).unregisterReceiver(mSecurityChangeReceiver);
     }

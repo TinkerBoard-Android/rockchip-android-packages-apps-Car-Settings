@@ -21,6 +21,9 @@ import android.car.drivingstate.CarUxRestrictions;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.UserInfo;
+import android.os.UserHandle;
+import android.os.UserManager;
 
 import androidx.annotation.CallSuper;
 import androidx.annotation.VisibleForTesting;
@@ -214,7 +217,14 @@ public class AppOpsPreferenceController extends PreferenceController<PreferenceG
             super(context);
             String key = entry.info.packageName + "|" + entry.info.uid;
             setKey(key);
-            setTitle(entry.label);
+            UserManager mUserManager = context.getSystemService(UserManager.class);
+            if (mUserManager != null) {
+                UserInfo mUserInfo = mUserManager
+                        .getUserInfo(UserHandle.getUserHandleForUid(entry.info.uid).getIdentifier());
+                setTitle(mUserInfo != null ? mUserInfo.name + ":" + entry.label : entry.label);
+            } else {
+                setTitle(entry.label);
+            }
             setIcon(entry.icon);
             setSummary(getAppStateText(entry.info));
             setPersistent(false);

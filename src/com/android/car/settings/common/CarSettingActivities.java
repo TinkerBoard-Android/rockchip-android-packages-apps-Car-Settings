@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2020 The Android Open Source Project
+ * Copyright (C) 2023 The Android Open Source Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -38,6 +38,7 @@ import com.android.car.settings.applications.defaultapps.DefaultAutofillPickerFr
 import com.android.car.settings.applications.specialaccess.ModifySystemSettingsFragment;
 import com.android.car.settings.applications.specialaccess.NotificationAccessFragment;
 import com.android.car.settings.applications.specialaccess.PremiumSmsAccessFragment;
+import com.android.car.settings.applications.specialaccess.RequestInstallPackageFragment;
 import com.android.car.settings.applications.specialaccess.SpecialAccessSettingsFragment;
 import com.android.car.settings.applications.specialaccess.UsageAccessFragment;
 import com.android.car.settings.applications.specialaccess.WifiControlFragment;
@@ -593,6 +594,17 @@ public class CarSettingActivities {
         @Override
         protected Fragment getInitialFragment() {
             return new CaptionsSettingsFragment();
+        }
+    }
+
+    /**
+     * Captions Activity.
+     */
+    public static class ManageExternalSourcesActivity extends BaseCarSettingsActivity {
+        @Nullable
+        @Override
+        protected Fragment getInitialFragment() {
+            return new RequestInstallPackageFragment();
         }
     }
 

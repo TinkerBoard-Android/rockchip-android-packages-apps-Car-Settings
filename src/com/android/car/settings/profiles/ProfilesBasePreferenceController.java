@@ -71,14 +71,14 @@ public abstract class ProfilesBasePreferenceController extends
      */
     @Override
     @CallSuper
-    protected void onCreateInternal() {
+    protected void onStartInternal() {
         registerForProfileEvents();
     }
 
     /** Unregister listener to refresh screen on updates. */
     @Override
     @CallSuper
-    protected void onDestroyInternal() {
+    protected void onStopInternal() {
         unregisterForProfileEvents();
     }
 

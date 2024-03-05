@@ -101,8 +101,13 @@ public class WifiStateSwitchPreferenceController extends
     }
 
     @Override
-    protected void onDestroyInternal() {
+    protected void onStopInternal() {
         mPowerPolicyListener.release();
+    }
+
+    @Override
+    protected void onDestroyInternal() {
+        /* mPowerPolicyListener.release(); */
     }
 
     @Override

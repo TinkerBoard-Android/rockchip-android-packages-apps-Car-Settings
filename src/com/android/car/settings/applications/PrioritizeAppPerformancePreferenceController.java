@@ -78,7 +78,7 @@ public class PrioritizeAppPerformancePreferenceController
     }
 
     @Override
-    protected void onDestroyInternal() {
+    protected void onStopInternal() {
         if (mCar != null) {
             mCar.disconnect();
             mCar = null;

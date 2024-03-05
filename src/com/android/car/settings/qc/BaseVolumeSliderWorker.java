@@ -16,6 +16,9 @@
 
 package com.android.car.settings.qc;
 
+import static android.car.media.CarAudioManager.PRIMARY_AUDIO_ZONE;
+import static android.os.Process.myUid;
+
 import static com.android.car.settings.qc.BaseVolumeSlider.QC_VOLUME_SELF_CHANGE;
 
 import android.car.media.CarAudioManager;
@@ -97,6 +100,12 @@ public abstract class BaseVolumeSliderWorker<E extends BaseVolumeSlider>
             return;
         }
         CarAudioManager carAudioManager = getCarAudioManager();
+
+        int currentZoneId = getZoneIdForUid(myUid());
+        if (zoneId != currentZoneId) {
+            return;
+        }
+
         if (carAudioManager != null) {
             for (int usage : getUsages()) {
                 if (carAudioManager
@@ -116,5 +125,15 @@ public abstract class BaseVolumeSliderWorker<E extends BaseVolumeSlider>
     private CarAudioManager getCarAudioManager() {
         return ((CarSettingsApplication) mContext.getApplicationContext())
                 .getCarAudioManager();
+    }
+
+    private int getZoneIdForUid(int uid) {
+        int zoneId = PRIMARY_AUDIO_ZONE;
+        try {
+            zoneId = getCarAudioManager().getZoneIdForUid(uid);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return zoneId;
     }
 }

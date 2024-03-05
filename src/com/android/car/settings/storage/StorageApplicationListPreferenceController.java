@@ -54,20 +54,21 @@ public class StorageApplicationListPreferenceController extends
         for (ApplicationsState.AppEntry appEntry : apps) {
             getPreference().addPreference(
                     createPreference(appEntry.label, appEntry.sizeStr, appEntry.icon,
-                            appEntry.info.packageName));
+                            appEntry.info.packageName, appEntry));
         }
     }
 
     protected Preference createPreference(String title, String summary, Drawable icon,
-            String key) {
+            String key, ApplicationsState.AppEntry appEntry) {
         CarUiPreference preference = new CarUiPreference(getContext());
         preference.setTitle(title);
         preference.setSummary(summary);
         preference.setIcon(icon);
         preference.setKey(key);
         preference.setOnPreferenceClickListener(p -> {
-            getFragmentController().launchFragment(
-                    AppStorageSettingsDetailsFragment.getInstance(key));
+            AppStorageSettingsDetailsFragment mAppStorageSettingsDetailFragment = AppStorageSettingsDetailsFragment.getInstance(key);
+            mAppStorageSettingsDetailFragment.setAppEntry(appEntry);
+            getFragmentController().launchFragment(mAppStorageSettingsDetailFragment);
             return true;
         });
         return preference;

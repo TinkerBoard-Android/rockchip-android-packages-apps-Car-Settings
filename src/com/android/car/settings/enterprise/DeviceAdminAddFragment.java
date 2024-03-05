@@ -34,6 +34,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.text.TextUtils;
+import android.os.UserHandle;
 
 import androidx.annotation.VisibleForTesting;
 import androidx.preference.PreferenceScreen;
@@ -65,6 +66,8 @@ public final class DeviceAdminAddFragment extends SettingsFragment {
     private ComponentName mAdminComponentToUninstall;
     private boolean mIsActive;
     private MenuItem mUninstallButton;
+    private UserHandle mUserHandle = null;
+    private boolean isAllUser = false;
 
     @VisibleForTesting
     void setDevicePolicyManager(DevicePolicyManager dpm) {
@@ -105,6 +108,8 @@ public final class DeviceAdminAddFragment extends SettingsFragment {
         if (admin == null) {
             String adminPackage = intent
                     .getStringExtra(DeviceAdminAddActivity.EXTRA_DEVICE_ADMIN_PACKAGE_NAME);
+            mUserHandle = intent.getParcelableExtra(Intent.EXTRA_USER);
+            isAllUser = intent.getBooleanExtra(Intent.EXTRA_UNINSTALL_ALL_USERS, false);
             LOG.d("Admin package using " + DeviceAdminAddActivity.EXTRA_DEVICE_ADMIN_PACKAGE_NAME
                     + ": " + adminPackage);
             if (adminPackage == null) {
@@ -240,6 +245,10 @@ public final class DeviceAdminAddFragment extends SettingsFragment {
         Uri packageUri = Uri.parse("package:" + mPackageToUninstall);
         Intent uninstallIntent = new Intent(Intent.ACTION_UNINSTALL_PACKAGE, packageUri);
         uninstallIntent.putExtra(Intent.EXTRA_RETURN_RESULT, true);
+        if (mUserHandle != null) {
+            uninstallIntent.putExtra(Intent.EXTRA_USER, mUserHandle);
+        }
+        uninstallIntent.putExtra(Intent.EXTRA_UNINSTALL_ALL_USERS, isAllUser);
         startActivityForResult(uninstallIntent, UNINSTALL_DEVICE_ADMIN_REQUEST_CODE);
     }
 

@@ -160,13 +160,14 @@ public class BluetoothStateSwitchPreferenceController extends
 
     @Override
     protected void onStopInternal() {
+        mPowerPolicyListener.release();
         mContext.unregisterReceiver(mReceiver);
         mLocalBluetoothManager.setForegroundActivity(null);
     }
 
     @Override
     protected void onDestroyInternal() {
-        mPowerPolicyListener.release();
+        /* mPowerPolicyListener.release(); */
     }
 
     private boolean isUserRestricted() {

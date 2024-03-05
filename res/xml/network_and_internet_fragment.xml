@@ -35,6 +35,12 @@
         android:title="@string/mobile_network_settings"
         settings:controller="com.android.car.settings.network.MobileNetworkEntryPreferenceController"
         settings:searchable="false"/>
+    <SwitchPreference
+        android:icon="@drawable/ic_settings_cellular"
+        android:key="@string/pk_usb_network_settings_entry"
+        settings:controller="com.android.car.settings.network.UsbTetherPreferenceController"
+        android:title="@string/usb_network_settings"
+        settings:searchable="false"/>
     <com.android.car.settings.common.LogicalPreferenceGroup
         android:key="@string/pk_wifi_entry_group"
         settings:controller="com.android.car.settings.wifi.WifiEntryGroupPreferenceController">

@@ -75,11 +75,11 @@ public class AddProfilePreferenceController extends PreferenceController<Prefere
     @Override
     protected void onStopInternal() {
         mAddProfileHandler.onStopInternal();
+        mAddProfileHandler.onDestroyInternal();
     }
 
     @Override
     protected void onDestroyInternal() {
-        mAddProfileHandler.onDestroyInternal();
     }
 
     @Override

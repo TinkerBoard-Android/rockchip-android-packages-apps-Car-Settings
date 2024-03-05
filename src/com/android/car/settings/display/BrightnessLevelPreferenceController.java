@@ -28,22 +28,26 @@ import static com.android.settingslib.display.BrightnessUtils.convertLinearToGam
 import android.car.drivingstate.CarUxRestrictions;
 import android.content.Context;
 import android.database.ContentObserver;
+import android.hardware.display.DisplayManager;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.UserHandle;
+import android.os.UserManager;
 import android.provider.Settings;
 import android.widget.Toast;
 
 import androidx.annotation.VisibleForTesting;
 
+import com.android.car.settings.CarSettingsApplication;
 import com.android.car.settings.R;
 import com.android.car.settings.common.FragmentController;
 import com.android.car.settings.common.Logger;
 import com.android.car.settings.common.PreferenceController;
 import com.android.car.settings.common.SeekBarPreference;
 import com.android.car.settings.enterprise.EnterpriseUtils;
+import com.android.internal.display.BrightnessSynchronizer;
 
 /** Business logic for changing the brightness of the display. */
 public class BrightnessLevelPreferenceController extends PreferenceController<SeekBarPreference> {
@@ -52,6 +56,10 @@ public class BrightnessLevelPreferenceController extends PreferenceController<Se
     private static final Uri BRIGHTNESS_URI = Settings.System.getUriFor(
             Settings.System.SCREEN_BRIGHTNESS);
     private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private final Context mContextForUser;
+    private final Context mContext;
+    private final boolean mIsVisibleBackgroundUsersSupported;
+    private DisplayManager mDisplayManager;
 
     private final ContentObserver mBrightnessObserver = new ContentObserver(mHandler) {
         @Override
@@ -72,6 +80,16 @@ public class BrightnessLevelPreferenceController extends PreferenceController<Se
         PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         mMaximumBacklight = powerManager.getMaximumScreenBrightnessSetting();
         mMinimumBacklight = powerManager.getMinimumScreenBrightnessSetting();
+        mContext = context;
+        mContextForUser = context
+                .createContextAsUser(
+                        UserHandle.of(UserHandle.myUserId()), /* flags= */ 0);
+        UserManager userManager = context.getSystemService(UserManager.class);
+        mIsVisibleBackgroundUsersSupported = userManager != null ? userManager.isVisibleBackgroundUsersSupported()
+                : false;
+        if (mIsVisibleBackgroundUsersSupported) {
+            mDisplayManager = context.getSystemService(DisplayManager.class);
+        }
     }
 
     @Override
@@ -123,11 +141,19 @@ public class BrightnessLevelPreferenceController extends PreferenceController<Se
 
     private int getSeekbarValue() {
         int gamma = GAMMA_SPACE_MAX;
-        try {
-            int linear = getScreenBrightnessLinearValue();
-            gamma = convertLinearToGamma(linear, mMinimumBacklight, mMaximumBacklight);
-        } catch (Settings.SettingNotFoundException e) {
-            LOG.w("Can't find setting for SCREEN_BRIGHTNESS.");
+        if (mIsVisibleBackgroundUsersSupported) {
+            if (mDisplayManager != null) {
+                float linearFloat = mDisplayManager.getBrightness(getMyOccupantZoneDisplayId());
+                int linear = BrightnessSynchronizer.brightnessFloatToInt(linearFloat);
+                gamma = convertLinearToGamma(linear, mMinimumBacklight, mMaximumBacklight);
+            }
+        } else {
+            try {
+                int linear = getScreenBrightnessLinearValue();
+                gamma = convertLinearToGamma(linear, mMinimumBacklight, mMaximumBacklight);
+            } catch (Settings.SettingNotFoundException e) {
+                LOG.w("Can't find setting for SCREEN_BRIGHTNESS.");
+            }
         }
         return gamma;
     }
@@ -156,7 +182,19 @@ public class BrightnessLevelPreferenceController extends PreferenceController<Se
 
     @VisibleForTesting
     void saveScreenBrightnessLinearValue(int linear) {
-        Settings.System.putIntForUser(getContext().getContentResolver(),
-                Settings.System.SCREEN_BRIGHTNESS, linear, UserHandle.myUserId());
+        if (mIsVisibleBackgroundUsersSupported) {
+            if (mDisplayManager != null) {
+                float linearFloat = BrightnessSynchronizer.brightnessIntToFloat(linear);
+                mDisplayManager.setBrightness(getMyOccupantZoneDisplayId(), linearFloat);
+            }
+        } else {
+            Settings.System.putIntForUser(getContext().getContentResolver(),
+                    Settings.System.SCREEN_BRIGHTNESS, linear, UserHandle.myUserId());
+        }
+    }
+
+    private int getMyOccupantZoneDisplayId() {
+        return ((CarSettingsApplication) mContext.getApplicationContext())
+                .getMyOccupantZoneDisplayId();
     }
 }

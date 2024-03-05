@@ -127,8 +127,8 @@ public class BluetoothDevicePickerPreferenceController extends
     }
 
     @Override
-    protected void onDestroyInternal() {
-        super.onDestroyInternal();
+    protected void onStopInternal() {
+        super.onStopInternal();
         if (mSelectedDevice == null) {
             // Notify that no device was selected.
             sendDevicePickedIntent(null);

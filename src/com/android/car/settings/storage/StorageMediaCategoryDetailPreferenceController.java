@@ -49,7 +49,7 @@ public class StorageMediaCategoryDetailPreferenceController extends
                 getContext().getString(R.string.storage_audio_files_title),
                 Long.toString(mExternalAudioBytes),
                 getContext().getDrawable(R.drawable.ic_headset),
-                getContext().getString(R.string.pk_storage_music_audio_files));
+                getContext().getString(R.string.pk_storage_music_audio_files), null);
         // remove the onClickListener which was set above with null key. This preference should
         // do nothing on click.
         preference.setOnPreferenceClickListener(null);

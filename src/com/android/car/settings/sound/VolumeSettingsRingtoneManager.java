@@ -43,7 +43,7 @@ public class VolumeSettingsRingtoneManager {
 
     private final Context mContext;
     private final Handler mUiHandler;
-    private final Map<Integer, Ringtone> mGroupToRingtoneMap = new HashMap<>();
+    /* private final Map<Integer, Ringtone> mGroupToRingtoneMap = new HashMap<>(); */
     private final Map<Integer, Uri> mAttributeUsageToRingtoneUriMap = new HashMap<>();
 
     @Nullable
@@ -86,8 +86,7 @@ public class VolumeSettingsRingtoneManager {
      */
     public void playAudioFeedback(int group, int usage) {
         Ringtone nextRingtone = lazyLoadRingtone(group, usage);
-        if (mCurrentRingtone != null && mCurrentRingtone != nextRingtone
-                && mCurrentRingtone.isPlaying()) {
+        if (mCurrentRingtone != null && mCurrentRingtone != nextRingtone) {
             mCurrentRingtone.stop();
         }
 
@@ -113,7 +112,7 @@ public class VolumeSettingsRingtoneManager {
 
     /** If we have already seen this ringtone, use it. Otherwise load when requested. */
     private Ringtone lazyLoadRingtone(int group, int usage) {
-        if (!mGroupToRingtoneMap.containsKey(group)) {
+        /* if (!mGroupToRingtoneMap.containsKey(group)) {
             Ringtone ringtone = RingtoneManager.getRingtone(mContext, getRingtoneUri(usage));
             if (ringtone == null) {
                 return null;
@@ -129,7 +128,17 @@ public class VolumeSettingsRingtoneManager {
             ringtone.setAudioAttributes(builder.build());
             mGroupToRingtoneMap.put(group, ringtone);
         }
-        return mGroupToRingtoneMap.get(group);
+        return mGroupToRingtoneMap.get(group); */
+        /* 当Ringtone.stop()执行之后，会导致Ringtone中的mLocalPlayer停止并设置为空，再次调用play()
+         * 时会使用mRemotePlayer进行播放。
+         * mRemotePlayer为SystemUI.RingtonePlayer中创建的RingtonePlayer对象，导致AudioFlinger获取Uid异常。
+         */
+        Ringtone ringtone = RingtoneManager.getRingtone(mContext, getRingtoneUri(usage));
+        if (ringtone == null) {
+            return null;
+        }
+        ringtone.setAudioAttributes(new AudioAttributes.Builder().setUsage(usage).build());
+        return ringtone;
     }
 
     // TODO: bundle car-specific audio sample assets in res/raw by usage

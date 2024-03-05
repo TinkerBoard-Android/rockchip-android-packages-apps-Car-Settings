@@ -37,6 +37,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.pm.UserInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.UserHandle;
@@ -191,17 +192,36 @@ public class ApplicationActionButtonsPreferenceController extends
 
     private final View.OnClickListener mUninstallClickListener = i -> {
         if (ignoreActionBecauseItsDisabledByAdmin(UNINSTALL_RESTRICTIONS)) return;
+        if (mAppEntry != null) {
+            android.util.Log.d("ApplicationActionButtonsPreferenceController", "uninstallDeviceAdmin AppEntry = " + mAppEntry.info.packageName + ", uid = " + mAppEntry.info.uid);
+        }
         Uri packageUri = Uri.parse("package:" + mPackageName);
         if (mDpm.packageHasActiveAdmins(mPackageName)) {
             // Show Device Admin app details screen to deactivate the device admin before it can
             // be uninstalled.
             Intent deviceAdminIntent = new Intent(getContext(), DeviceAdminAddActivity.class)
                     .putExtra(DeviceAdminAddActivity.EXTRA_DEVICE_ADMIN_PACKAGE_NAME, mPackageName);
+            if (mAppEntry != null) {
+                UserHandle mUserHandle = UserHandle.getUserHandleForUid(mAppEntry.info.uid);
+                UserInfo mUserInfo = mUserManager.getUserInfo(mUserHandle.getIdentifier());
+                deviceAdminIntent.putExtra(Intent.EXTRA_USER, mUserHandle);
+                if (mUserHandle.isSystem() || mUserInfo.isAdmin()) {
+                    deviceAdminIntent.putExtra(Intent.EXTRA_UNINSTALL_ALL_USERS, true);
+                }
+            }
             getFragmentController().startActivityForResult(deviceAdminIntent,
                     UNINSTALL_DEVICE_ADMIN_REQUEST_CODE, /* callback= */ this);
         } else {
             Intent uninstallIntent = new Intent(Intent.ACTION_UNINSTALL_PACKAGE, packageUri);
             uninstallIntent.putExtra(Intent.EXTRA_RETURN_RESULT, true);
+            if (mAppEntry != null) {
+                UserHandle mUserHandle = UserHandle.getUserHandleForUid(mAppEntry.info.uid);
+                UserInfo mUserInfo = mUserManager.getUserInfo(mUserHandle.getIdentifier());
+                uninstallIntent.putExtra(Intent.EXTRA_USER, mUserHandle);
+                if (mUserHandle.isSystem() || mUserInfo.isAdmin()) {
+                    uninstallIntent.putExtra(Intent.EXTRA_UNINSTALL_ALL_USERS, true);
+                }
+            }
             getFragmentController().startActivityForResult(uninstallIntent, UNINSTALL_REQUEST_CODE,
                     /* callback= */ this);
         }
@@ -332,7 +352,9 @@ public class ApplicationActionButtonsPreferenceController extends
     }
 
     private void refreshAppEntry() {
-        mAppEntry = mApplicationsState.getEntry(mPackageName, UserHandle.myUserId());
+        if (mAppEntry == null) {
+            mAppEntry = mApplicationsState.getEntry(mPackageName, UserHandle.myUserId());
+        }
         if (mAppEntry != null) {
             try {
                 mPackageInfo = mPm.getPackageInfo(mPackageName,

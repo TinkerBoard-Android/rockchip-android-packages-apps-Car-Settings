@@ -22,6 +22,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.icu.text.ListFormatter;
+import android.os.UserHandle;
 import android.text.TextUtils;
 
 import androidx.preference.Preference;
@@ -30,6 +31,7 @@ import com.android.car.settings.R;
 import com.android.car.settings.common.FragmentController;
 import com.android.car.settings.common.Logger;
 import com.android.car.settings.common.PreferenceController;
+import com.android.settingslib.applications.ApplicationsState;
 import com.android.settingslib.applications.PermissionsSummaryHelper;
 import com.android.settingslib.utils.StringUtil;
 
@@ -43,6 +45,7 @@ public class PermissionsPreferenceController extends PreferenceController<Prefer
 
     private String mPackageName;
     private String mSummary;
+    private ApplicationsState.AppEntry mAppEntry;
 
     public PermissionsPreferenceController(Context context, String preferenceKey,
             FragmentController fragmentController, CarUxRestrictions uxRestrictions) {
@@ -85,6 +88,9 @@ public class PermissionsPreferenceController extends PreferenceController<Prefer
     protected boolean handlePreferenceClicked(Preference preference) {
         Intent intent = new Intent(Intent.ACTION_MANAGE_APP_PERMISSIONS);
         intent.putExtra(Intent.EXTRA_PACKAGE_NAME, mPackageName);
+        if (mAppEntry != null) {
+            intent.putExtra(Intent.EXTRA_USER, UserHandle.getUserHandleForUid(mAppEntry.info.uid));
+        }
         try {
             getContext().startActivity(intent);
         } catch (ActivityNotFoundException e) {
@@ -98,6 +104,12 @@ public class PermissionsPreferenceController extends PreferenceController<Prefer
             return getContext().getString(R.string.computing_size);
         }
         return mSummary;
+    }
+
+    /** Sets the {@link ApplicationsState.AppEntry} which is used to load the app size. */
+    public PermissionsPreferenceController setAppEntry(ApplicationsState.AppEntry appEntry) {
+        mAppEntry = appEntry;
+        return this;
     }
 
     private final PermissionsSummaryHelper.PermissionsResultCallback mPermissionCallback =

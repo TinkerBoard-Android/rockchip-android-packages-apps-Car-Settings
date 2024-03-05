@@ -100,16 +100,16 @@ public abstract class UnitsBasePreferenceController extends PreferenceController
 
     @Override
     @CallSuper
-    protected void onCreateInternal() {
-        super.onCreateInternal();
+    protected void onStartInternal() {
+        super.onStartInternal();
         mCarUnitsManager = createCarUnitsManager();
         mCarUnitsManager.registerCarServiceListener(mOnCarServiceListener);
     }
 
     @Override
     @CallSuper
-    protected void onDestroyInternal() {
-        super.onDestroyInternal();
+    protected void onStopInternal() {
+        super.onStopInternal();
         mCarUnitsManager.disconnect();
         mCarUnitsManager.unregisterCarServiceListener();
     }

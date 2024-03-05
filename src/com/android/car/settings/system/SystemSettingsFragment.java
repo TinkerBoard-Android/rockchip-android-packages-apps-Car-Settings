@@ -18,6 +18,7 @@ package com.android.car.settings.system;
 
 import android.content.Context;
 import android.os.UserManager;
+import android.view.Display;
 
 import com.android.car.settings.R;
 import com.android.car.settings.common.CarSettingActivities.SystemSettingsActivity;
@@ -33,10 +34,16 @@ import java.util.List;
  */
 @SearchIndexable
 public class SystemSettingsFragment extends SettingsFragment {
+    private UserManager mUserManager;
 
     @Override
     protected int getPreferenceScreenResId() {
-        return R.xml.system_settings_fragment;
+        mUserManager = getContext().getSystemService(UserManager.class);
+        if (mUserManager.isAdminUser() || mUserManager.isSystemUser()) {
+            return R.xml.system_settings_fragment;
+        } else {
+            return R.xml.system_settings_fragment_no_admin;
+        }
     }
 
     /**

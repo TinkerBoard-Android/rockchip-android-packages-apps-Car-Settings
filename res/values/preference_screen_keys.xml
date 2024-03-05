@@ -112,4 +112,5 @@
     <string name="psk_accessibility_settings" translatable="false">accessibility_settings_screen</string>
     <string name="psk_captions_settings" translatable="false">captions_settings_screen</string>
     <string name="psk_screen_reader_settings" translatable="false">screen_reader_settings_screen</string>
+    <string name="psk_request_install_package" translatable="false">request_install_package</string>
 </resources>

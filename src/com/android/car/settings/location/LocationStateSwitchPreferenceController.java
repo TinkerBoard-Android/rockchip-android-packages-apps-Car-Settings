@@ -150,12 +150,13 @@ public class LocationStateSwitchPreferenceController extends
 
     @Override
     protected void onStopInternal() {
+        mPowerPolicyListener.release();
         getContext().unregisterReceiver(mReceiver);
     }
 
     @Override
     protected void onDestroyInternal() {
-        mPowerPolicyListener.release();
+        /* mPowerPolicyListener.release(); */
     }
 
     private void updateSwitchPreference(ColoredSwitchPreference preference,

@@ -18,7 +18,10 @@ package com.android.car.settings.applications;
 
 import android.car.drivingstate.CarUxRestrictions;
 import android.content.Context;
+import android.content.pm.UserInfo;
 import android.graphics.drawable.Drawable;
+import android.os.UserHandle;
+import android.os.UserManager;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceGroup;
@@ -35,9 +38,12 @@ public class ApplicationsSettingsPreferenceController extends
         PreferenceController<PreferenceGroup> implements
         ApplicationListItemManager.AppListItemListener {
 
+    private UserManager mUserManager;
+
     public ApplicationsSettingsPreferenceController(Context context, String preferenceKey,
             FragmentController fragmentController, CarUxRestrictions uxRestrictions) {
         super(context, preferenceKey, fragmentController, uxRestrictions);
+        mUserManager = context.getSystemService(UserManager.class);
     }
 
     @Override
@@ -49,22 +55,25 @@ public class ApplicationsSettingsPreferenceController extends
     public void onDataLoaded(ArrayList<ApplicationsState.AppEntry> apps) {
         getPreference().removeAll();
         for (ApplicationsState.AppEntry appEntry : apps) {
+            UserInfo mUserInfo = mUserManager.getUserInfo(UserHandle.getUserHandleForUid(appEntry.info.uid).getIdentifier());
             getPreference().addPreference(
-                    createPreference(appEntry.label, appEntry.sizeStr, appEntry.icon,
-                            appEntry.info.packageName));
+                    createPreference(mUserInfo.name + ":" + appEntry.label, appEntry.sizeStr, appEntry.icon,
+                            appEntry.info.packageName, appEntry));
         }
     }
 
     private Preference createPreference(String title, String summary, Drawable icon,
-            String packageName) {
+            String packageName, ApplicationsState.AppEntry appEntry) {
         CarUiPreference preference = new CarUiPreference(getContext());
         preference.setTitle(title);
         preference.setSummary(summary);
         preference.setIcon(icon);
         preference.setKey(packageName);
         preference.setOnPreferenceClickListener(p -> {
-            getFragmentController().launchFragment(
-                    ApplicationDetailsFragment.getInstance(packageName));
+            ApplicationDetailsFragment mAppDetailsFragment = ApplicationDetailsFragment.getInstance(packageName);
+            mAppDetailsFragment.getArguments().putInt(ApplicationDetailsFragment.EXTRA_APP_ENTRY_UID, appEntry.info.uid);
+            mAppDetailsFragment.setAppEntry(appEntry);
+            getFragmentController().launchFragment(mAppDetailsFragment);
             return true;
         });
         return preference;

@@ -45,7 +45,7 @@
         android:key="@string/pk_date_time_settings_entry"
         android:icon="@drawable/ic_date_time"
         android:title="@string/date_and_time_settings_title"
-        settings:controller="com.android.car.settings.common.DefaultRestrictionsPreferenceController"/>
+        settings:controller="com.android.car.settings.display.DateTimePreferenceController"/>
     <Preference
         android:fragment="com.android.car.settings.storage.StorageSettingsFragment"
         android:icon="@drawable/ic_storage"

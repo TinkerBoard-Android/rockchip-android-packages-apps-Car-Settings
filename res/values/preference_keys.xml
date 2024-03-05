@@ -55,6 +55,9 @@
     <string name="pk_mobile_network_settings_entry" translatable="false">
         mobile_network_settings_entry
     </string>
+    <string name="pk_usb_network_settings_entry" translatable="false">
+        usb_network_settings_entry
+    </string>
     <string name="pk_network_and_internet_extra_settings" translatable="false">
         network_and_internet_extra_settings
     </string>
@@ -287,6 +290,11 @@
         wifi_control_hide_system_switch
     </string>
     <string name="pk_more_special_access" translatable="false">more_special_access</string>
+    <string name="pk_request_install_package" translatable="false">request_install_package</string>
+    <string name="pk_request_install_package_controller" translatable="false">request_install_package_control</string>
+    <string name="pk_request_install_package_controller_description" translatable="false">
+        request_install_package_controller_description
+    </string>
 
     <!-- Accounts -->
     <string name="pk_account_list" translatable="false">account_list</string>

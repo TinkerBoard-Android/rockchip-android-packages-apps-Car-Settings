@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 
+<!--
     Copyright 2018 The Android Open Source Project
 
     Licensed under the Apache License, Version 2.0 (the "License");
@@ -892,4 +892,7 @@
     <string name="camera_settings_recent_requests_title" msgid="2433698239374365206">"近期使用过"</string>
     <string name="camera_settings_recent_requests_view_all_title" msgid="8590811106414244795">"查看全部"</string>
     <string name="camera_settings_loading_app_permission_stats" msgid="1402676190705491418">"正在加载…"</string>
+
+    <string name="keywords_install_other_apps" msgid="563895867658775580">"安装应用 未知来源"</string>
+    <string name="install_all_warning" msgid="2348262609815354500">"您的设备和个人数据更容易受到未知应用的攻击。安装来自该来源的应用即表示，您同意对因使用这些应用可能导致的设备损坏或数据丢失问题承担责任。"</string>
 </resources>

@@ -214,12 +214,12 @@ public final class ProfileDetailsActionButtonsPreferenceController
     protected void onStopInternal() {
         super.onStopInternal();
         mAddProfileHandler.onStopInternal();
+        mAddProfileHandler.onDestroyInternal();
     }
 
     @Override
     protected void onDestroyInternal() {
         super.onDestroyInternal();
-        mAddProfileHandler.onDestroyInternal();
     }
 
     @Override
