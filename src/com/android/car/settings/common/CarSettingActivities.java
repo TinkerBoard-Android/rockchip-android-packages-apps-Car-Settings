@@ -17,10 +17,12 @@
 package com.android.car.settings.common;
 
 import android.annotation.Nullable;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.UserHandle;
+import android.os.UserManager;
 import android.provider.Settings;
 import android.text.TextUtils;
 
@@ -86,8 +88,13 @@ public class CarSettingActivities {
         @Override
         protected Fragment getInitialFragment() {
             try {
+                String homePageFragmentStr = getString(R.string.config_homepage_fragment_class);
+                UserManager mUserManager = (UserManager) getSystemService(Context.USER_SERVICE);
+                if (!(mUserManager.isSystemUser() || mUserManager.isAdminUser())) {
+                    homePageFragmentStr = "com.android.car.settings.home.HomepageFragment";
+                }
                 return getSupportFragmentManager().getFragmentFactory().instantiate(
-                        getClassLoader(), getString(R.string.config_homepage_fragment_class));
+                        getClassLoader(), homePageFragmentStr);
             } catch (Fragment.InstantiationException e) {
                 LOG.e("Unable to instantiate homepage fragment", e);
                 return null;
