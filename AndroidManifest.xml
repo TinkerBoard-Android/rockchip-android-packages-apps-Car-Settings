@@ -957,11 +957,11 @@
             android:exported="true"
             android:label="@string/install_other_apps"
             android:taskAffinity="">
-            <intent-filter android:priority="1">
+            <intent-filter android:priority="102">
                 <action android:name="android.settings.MANAGE_UNKNOWN_APP_SOURCES" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
-            <intent-filter android:priority="1">
+            <intent-filter android:priority="102">
                 <action android:name="android.settings.MANAGE_UNKNOWN_APP_SOURCES"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:scheme="package"/>

@@ -164,12 +164,7 @@ public class RequestInstallPackageController extends PreferenceController<Prefer
 
     @CallSuper
     protected AppFilter getAppFilter() {
-        AppFilter filterObj = new CompoundFilter(
-                FILTER_REQUEST_INSTALL_PACKAGE,
-                ApplicationsState.FILTER_DOWNLOADED_AND_LAUNCHER);
-        filterObj = new CompoundFilter(filterObj,
-                ApplicationsState.FILTER_THIRD_PARTY);
-        return filterObj;
+        return FILTER_REQUEST_INSTALL_PACKAGE;
     }
 
     private static class AppStateInstallPreference extends CarUiSwitchPreference {
