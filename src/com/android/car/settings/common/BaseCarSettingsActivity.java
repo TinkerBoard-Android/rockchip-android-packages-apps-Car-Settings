@@ -28,6 +28,7 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.os.UserManager;
 import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
@@ -367,13 +368,20 @@ public abstract class BaseCarSettingsActivity extends FragmentActivity implement
         try {
             ActivityInfo ai = getPackageManager().getActivityInfo(getComponentName(),
                     PackageManager.GET_META_DATA);
+            UserManager userManager = (UserManager) getSystemService(Context.USER_SERVICE);
             if (ai == null || ai.metaData == null) {
                 mIsSinglePane = getResources().getBoolean(R.bool.config_global_force_single_pane);
+                if (!(userManager.isSystemUser() || userManager.isAdminUser())) {
+                    mIsSinglePane = true;
+                }
                 return;
             }
             mTopLevelHeaderKey = ai.metaData.getString(META_DATA_KEY_HEADER_KEY);
             mIsSinglePane = ai.metaData.getBoolean(META_DATA_KEY_SINGLE_PANE,
                     getResources().getBoolean(R.bool.config_global_force_single_pane));
+            if (!(userManager.isSystemUser() || userManager.isAdminUser())) {
+                mIsSinglePane = true;
+            }
         } catch (PackageManager.NameNotFoundException e) {
             LOG.w("Unable to find package", e);
         }
