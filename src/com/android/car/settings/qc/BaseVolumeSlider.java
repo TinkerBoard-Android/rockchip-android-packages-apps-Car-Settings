@@ -31,6 +31,7 @@ import android.graphics.drawable.Icon;
 import android.os.Bundle;
 import android.os.UserManager;
 import android.util.SparseArray;
+import android.media.AudioManager;
 
 import androidx.annotation.VisibleForTesting;
 import androidx.annotation.XmlRes;
@@ -58,6 +59,8 @@ public abstract class BaseVolumeSlider extends SettingsQCItem {
 
     private final Context mContext;
     private final SparseArray<VolumeItemParser.VolumeItem> mVolumeItems;
+    private AudioManager mAudioManager;
+
 
     public BaseVolumeSlider(Context context) {
         super(context);
@@ -65,6 +68,7 @@ public abstract class BaseVolumeSlider extends SettingsQCItem {
         setAvailabilityStatusForZone(getAvailabilityStatusForZoneFromXml(context,
                 R.xml.sound_settings_fragment, R.string.pk_volume_settings));
         mVolumeItems = VolumeItemParser.loadAudioUsageItems(context, carVolumeItemsXml());
+        mAudioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
     }
 
     protected abstract int[] getUsages();
@@ -149,6 +153,24 @@ public abstract class BaseVolumeSlider extends SettingsQCItem {
         return getBroadcastIntent(extras, groupId);
     }
 
+
+    private void syncSystemVolumeToCarVolume(int zoneId, int volumeGroupId, int carVolume) {
+        if (volumeGroupId != 0) {
+            return;
+        }
+        CarAudioManager mCarAudioManager = getCarAudioManager();
+        int streamType = AudioManager.STREAM_MUSIC;
+        int streamVolume = mAudioManager.getStreamVolume(streamType);
+        int minStreamVolume = mAudioManager.getStreamMinVolume(streamType);
+        int maxStreamVolume = mAudioManager.getStreamMaxVolume(streamType);
+        int minCarVolume = mCarAudioManager.getGroupMinVolume(zoneId, volumeGroupId);
+        int maxCarVolume = mCarAudioManager.getGroupMaxVolume(zoneId, volumeGroupId);
+        int transStreamVolume = minStreamVolume + (int)((float)(carVolume  - minCarVolume) / (float)(maxCarVolume - minCarVolume) * (maxStreamVolume - minStreamVolume));
+        if (Math.abs(transStreamVolume - streamVolume) > 1) {
+            mAudioManager.setStreamVolume(streamType, transStreamVolume, 0);
+        }
+    }
+
     private void setGroupVolume(int volumeGroupId, int newVolume) {
         CarAudioManager carAudioManager = getCarAudioManager();
         int zoneId = getMyAudioZoneId();
@@ -156,6 +178,7 @@ public abstract class BaseVolumeSlider extends SettingsQCItem {
             return;
         }
         try {
+            syncSystemVolumeToCarVolume(zoneId, volumeGroupId, newVolume);
             carAudioManager.setGroupVolume(zoneId, volumeGroupId, newVolume,
                     QC_VOLUME_SELF_CHANGE);
         } catch (CarNotConnectedException e) {
