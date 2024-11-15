@@ -72,6 +72,8 @@ import com.android.car.settings.wifi.AddWifiFragment;
 import com.android.car.settings.wifi.WifiSettingsFragment;
 import com.android.car.settings.wifi.WifiTetherFragment;
 import com.android.car.settings.wifi.preferences.WifiPreferencesFragment;
+import com.android.car.settings.dsp.DspSettingsFragment;
+import com.android.car.settings.dsp.DspUpdateFragment;
 
 /**
  * Top level settings class, containing static instances of CarSettings activities.
@@ -131,6 +133,29 @@ public class CarSettingActivities {
             return new SoundSettingsFragment();
         }
     }
+
+    /**
+     * Dsp Settings Activity.
+     */
+    public static class DspSettingsActivity extends BaseCarSettingsActivity {
+        @Nullable
+        @Override
+        protected Fragment getInitialFragment() {
+            return new DspSettingsFragment();
+        }
+    }
+
+    /**
+     * Dsp Update Activity.
+     */
+    public static class DspUpdateActivity extends BaseCarSettingsActivity {
+        @Nullable
+        @Override
+        protected Fragment getInitialFragment() {
+            return new DspUpdateFragment();
+        }
+    }
+
 
     /**
      * Ringtone Picker Activity.

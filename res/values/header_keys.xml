@@ -22,6 +22,8 @@
     <string name="hk_HomepageActivity">@string/pk_bluetooth_settings_entry</string>
     <string name="hk_DisplaySettingsActivity">@string/pk_display_settings_entry</string>
     <string name="hk_SoundSettingsActivity">@string/pk_sound_settings_entry</string>
+    <string name="hk_DspSettingsActivity">@string/pk_dsp_settings_entry</string>
+    <string name="hk_DspUpdateActivity">@string/pk_dsp_update_entry</string>
     <string name="hk_RingtonePickerActivity">@string/pk_sound_settings_entry</string>
     <string name="hk_NetworkAndInternetActivity">@string/pk_network_and_internet_entry</string>
     <string name="hk_BluetoothSettingsActivity">@string/pk_bluetooth_settings_entry</string>

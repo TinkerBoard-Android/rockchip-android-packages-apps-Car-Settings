@@ -24,6 +24,9 @@
     <string name="pk_suggestions" translatable="false">suggestions</string>
     <string name="pk_display_settings_entry" translatable="false">display_settings_entry</string>
     <string name="pk_sound_settings_entry" translatable="false">sound_settings_entry</string>
+    <string name="pk_dsp_settings_entry" translatable="false">dsp_settings_entry</string>
+    <string name="pk_dsp_update_entry" translatable="false">dsp_update_entry</string>
+    <string name="pk_dsp_update_details" translatable="false">dsp_update_details</string>
     <string name="pk_network_and_internet_entry" translatable="false">network_and_internet_entry
     </string>
     <string name="pk_wireless_extra_settings" translatable="false">wireless_extra_settings</string>
@@ -379,6 +382,19 @@
     <string name="pk_sounds_extra_settings" translatable="false">sounds_extra_settings</string>
     <string name="pk_ringtone_picker" translatable="false">ringtone_picker</string>
 
+    <string name="pk_dsp_effect_settings" translatable="false">dsp_effect_settings</string>
+    <string name="pk_dsp_effect_action_buttons" translatable="false">
+        dsp_effect_action_buttons
+    </string>
+
+    <string name="pk_dsp_update_settings" translatable="false">dsp_update_settings</string>
+    <string name="pk_dsp_update_action_buttons" translatable="false">
+        dsp_update_action_buttons
+    </string>
+
+    <string name="pk_dsp_update_progress_perfer" translatable="false">
+        dsp_update_progress_perfer
+    </string>
     <!-- Units Settings -->
     <string name="pk_units_settings_entry" translatable="false">units_settings_entry</string>
     <string name="pk_units_distance" translatable="false">units_distance</string>

@@ -534,6 +534,24 @@
     <!-- Sound settings screen, setting option description of different alerts that can be changed [CHAR LIMIT=100] -->
     <string name="sound_alert_sounds_summary">Ringtone, notifications, alarm</string>
 
+    <!-- dsp settings screen heading -->
+    <string name="dsp_settings">Dsp Effect</string>
+
+
+    <!-- dsp update screen heading -->
+    <string name="dsp_update">Dsp Update</string>
+    <string name="dsp_update_2118">Dsp Update 2118</string>
+    <string name="dsp_update_progress">idel</string>
+
+    <!-- get current dsp version -->
+    <string name="dsp_version_info_text">Get DSP Version</string>
+    <!-- get version button string -->
+    <string name="dsp_update_version_btn_text">Update DSP Version</string>
+    <!--  get version info dailog -->
+    <string name="dsp_get_versin_info_dlg_text">Get Current Version from dsp success</string>
+    <!-- update version dailog -->
+    <string name="dsp_update_version_dlg_text">dsp updating version</string>
+
     <!-- Display settings --><skip/>
     <!-- Display settings screen, setting option name to manage display brightness [CHAR LIMIT=60] -->
     <string name="display_brightness">Brightness</string>

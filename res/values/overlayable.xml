@@ -1315,6 +1315,14 @@ REGENERATE USING packages/apps/Car/libs/tools/rro/generate-overlayable.py
       <item type="string" name="sound_alert_sounds"/>
       <item type="string" name="sound_alert_sounds_summary"/>
       <item type="string" name="sound_settings"/>
+      <item type="string" name="dsp_settings"/>
+      <item type="string" name="dsp_update"/>
+      <item type="string" name="dsp_update_2118"/>
+      <item type="string" name="dsp_version_info_text"/>
+      <item type="string" name="dsp_update_version_btn_text"/>
+      <item type="string" name="dsp_get_versin_info_dlg_text"/>
+      <item type="string" name="dsp_update_version_dlg_text"/>
+      <item type="string" name="dsp_update_progress"/>
       <item type="string" name="special_access"/>
       <item type="string" name="status_serial_number"/>
       <item type="string" name="storage_application_label"/>
@@ -1646,6 +1654,8 @@ REGENERATE USING packages/apps/Car/libs/tools/rro/generate-overlayable.py
       <item type="xml" name="screen_reader_settings_fragment"/>
       <item type="xml" name="security_settings_fragment"/>
       <item type="xml" name="sound_settings_fragment"/>
+      <item type="xml" name="dsp_settings_fragment"/>
+      <item type="xml" name="dsp_update_fragment"/>
       <item type="xml" name="special_access_fragment"/>
       <item type="xml" name="storage_media_category_detail_fragment"/>
       <item type="xml" name="storage_other_category_detail_fragment"/>

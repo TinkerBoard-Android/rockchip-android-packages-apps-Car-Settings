@@ -58,6 +58,18 @@
         android:title="@string/sound_settings"
         settings:controller="com.android.car.settings.common.DefaultRestrictionsPreferenceController"/>
     <com.android.car.settings.common.TopLevelPreference
+        android:fragment="com.android.car.settings.dsp.DspSettingsFragment"
+        android:icon="@drawable/ic_top_level_dsp"
+        android:key="@string/pk_dsp_settings_entry"
+        android:title="@string/dsp_settings"
+        settings:controller="com.android.car.settings.common.DefaultRestrictionsPreferenceController"/>
+    <com.android.car.settings.common.TopLevelPreference
+        android:fragment="com.android.car.settings.dsp.DspUpdateFragment"
+        android:icon="@drawable/ic_top_level_dsp_update"
+        android:key="@string/pk_dsp_update_entry"
+        android:title="@string/dsp_update"
+        settings:controller="com.android.car.settings.common.DefaultRestrictionsPreferenceController"/>
+    <com.android.car.settings.common.TopLevelPreference
         android:fragment="com.android.car.settings.display.DisplaySettingsFragment"
         android:icon="@drawable/ic_top_level_display"
         android:key="@string/pk_display_settings_entry"

@@ -30,6 +30,7 @@
     <color name="top_level_icon_default">@android:color/black</color>
     <color name="top_level_display_icon">@color/top_level_icon_default</color>
     <color name="top_level_sound_icon">@color/top_level_icon_default</color>
+    <color name="top_level_dsp_icon">@color/top_level_icon_default</color>
     <color name="top_level_network_and_internet_icon">@color/top_level_icon_default</color>
     <color name="top_level_bluetooth_icon">@color/top_level_icon_default</color>
     <color name="top_level_units_icon">@color/top_level_icon_default</color>

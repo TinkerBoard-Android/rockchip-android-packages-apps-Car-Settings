@@ -94,7 +94,10 @@
         <item>@string/pk_brightness_level</item>
         <item>@string/pk_adaptive_brightness_switch</item>
         <item>@string/pk_sound_settings_entry</item>
+        <item>@string/pk_dsp_settings_entry</item>
         <item>@string/pk_volume_settings</item>
+        <item>@string/pk_dsp_effect_settings</item>
+        <item>@string/pk_dsp_update_entry</item>
         <item>@string/pk_network_and_internet_entry</item>
         <item>@string/pk_wifi_tether_settings_entry</item>
         <item>@string/pk_wifi_tether_state_switch</item>
