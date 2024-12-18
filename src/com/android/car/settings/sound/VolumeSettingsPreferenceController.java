@@ -88,10 +88,12 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
 
     // only handle stream_music
     private void syncCarVolumeToSystemVolume(int zoneId, int volumeGroupId) {
-        if (volumeGroupId != 0 ||
+        boolean isFixVolume = mAudioManager.isVolumeFixed();
+        if (volumeGroupId != 0 || isFixVolume ||
             (!mCarAudioManager.isAudioFeatureEnabled(AUDIO_FEATURE_DYNAMIC_ROUTING))) {
             return;
         }
+
         int streamType = AudioManager.STREAM_MUSIC;
         int currentStreamVolume = mAudioManager.getStreamVolume(streamType);
         int minStreamVolume = mAudioManager.getStreamMinVolume(streamType);
@@ -107,10 +109,12 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
     }
 
     private void syncSystemVolumeToCarVolume(int zoneId, int volumeGroupId, int carVolume) {
-        if (volumeGroupId != 0 ||
+        boolean isFixVolume = mAudioManager.isVolumeFixed();
+        if (volumeGroupId != 0 || isFixVolume ||
             (!mCarAudioManager.isAudioFeatureEnabled(AUDIO_FEATURE_DYNAMIC_ROUTING))) {
             return;
         }
+
         int streamType = AudioManager.STREAM_MUSIC;
         int streamVolume = mAudioManager.getStreamVolume(streamType);
         int minStreamVolume = mAudioManager.getStreamMinVolume(streamType);

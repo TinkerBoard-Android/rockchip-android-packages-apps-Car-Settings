@@ -62,11 +62,6 @@ public class UpdateProgressPreferenceController extends
         public void onDspUpdateProgress(int state, float progress) {
             updateCurrentDspUpdateProgress(state, progress);
         }
-
-        @Override
-        public void onDspVersionChanged(String version) {
-            Log.d(TAG, "onDspVersionChanged version " + version);
-        }
     };
 
     public void updateCurrentDspUpdateProgress(int state, float progress) {
