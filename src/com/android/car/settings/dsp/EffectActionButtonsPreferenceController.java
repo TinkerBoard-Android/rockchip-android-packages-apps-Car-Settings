@@ -30,6 +30,8 @@ import android.os.Message;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.util.Log;
+import android.content.ContentResolver;
+import android.provider.Settings;
 
 import androidx.annotation.VisibleForTesting;
 import androidx.loader.app.LoaderManager;
@@ -60,10 +62,12 @@ import android.car.media.CarAudioManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.UserHandle;
 import android.util.SparseArray;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.preference.TwoStatePreference;
+import android.os.SystemProperties;
 import com.android.car.ui.preference.CarUiRadioButtonPreference;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -84,11 +88,15 @@ public class EffectActionButtonsPreferenceController extends
 
     private final Handler mUiHandler;
     private CarAudioManager mCarAudioManager;
-    // Result code identifiers
-     public static final String default_key = "Custom";
+    private List<TwoStatePreference> mEffectEntries;
+    private final UserManager mUserManager;
+
+    public static final String effect_setting_key = "dsp_effect_key";
+    public static final String default_key = "Custom";
     private String mSelectedKey = "Custom";
     public static final String[] EFFECT_TITLE_ARRAY = {"Custom", "Pop", "Jazz", "Classic", "Rock", "Vocal"};
     public static final String[] EFFECT_KEY_ARRAY = {"Custom", "Pop", "Jazz", "Classic", "Rock", "Vocal"};
+
     public enum DSPEffectMode {
         MODE_POP(0),
         MODE_JAZZ(1),
@@ -108,22 +116,26 @@ public class EffectActionButtonsPreferenceController extends
         }
     }
 
+    public void createEffectEntries() {
+        mEffectEntries = new ArrayList<>();
+        for (int i = 0; i < EFFECT_TITLE_ARRAY.length; i++) {
+            mEffectEntries.add(createEffectOption(i));
+        }
+    }
+
     public EffectActionButtonsPreferenceController(Context context,
             String preferenceKey, FragmentController fragmentController,
             CarUxRestrictions uxRestrictions) {
         super(context, preferenceKey, fragmentController, uxRestrictions);
         mUiHandler = new Handler(Looper.getMainLooper());
         mCarAudioManager = getCarAudioManager();
-
+        createEffectEntries();
+        mUserManager = UserManager.get(context);
     }
 
     @Override
     protected List<TwoStatePreference> getGroupPreferences() {
-        List<TwoStatePreference> entries = new ArrayList<>();
-        for (int i = 0; i < EFFECT_TITLE_ARRAY.length; i++) {
-            entries.add(createOption(i));
-        }
-        return entries;
+        return mEffectEntries;
     }
 
     private CarAudioManager getCarAudioManager() {
@@ -154,18 +166,49 @@ public class EffectActionButtonsPreferenceController extends
     }
 
     @Override
+    public int getDefaultAvailabilityStatus() {
+        return (mUserManager.isAdminUser() || mUserManager.isSystemUser()) ? AVAILABLE : DISABLED_FOR_PROFILE;
+    }
+
+    @Override
+    protected void onStartInternal() {
+        ContentResolver resolver = getContext().getContentResolver();
+        String current_effect;
+        if ("true".equals(SystemProperties.get("ro.fw.mu.headless_system_user"))) {
+            current_effect = Settings.System.getStringForUser(resolver, effect_setting_key, UserHandle.MIN_SECONDARY_USER_ID);
+        } else {
+            current_effect = Settings.System.getStringForUser(resolver, effect_setting_key, UserHandle.myUserId());
+        }
+
+        mSelectedKey = current_effect;
+        Log.d(TAG, " onStartInternal in curren effect "  + current_effect);
+    }
+
+    protected void handleSaveEffectSetting(String effect) {
+        ContentResolver resolver = getContext().getContentResolver();
+        if ("true".equals(SystemProperties.get("ro.fw.mu.headless_system_user"))) {
+            Settings.System.putStringForUser(resolver, effect_setting_key, effect, UserHandle.MIN_SECONDARY_USER_ID);
+        } else {
+            Settings.System.putStringForUser(resolver, effect_setting_key, effect, UserHandle.myUserId());
+        }
+
+        Log.d(TAG, " save effect setting  " + effect);
+    }
+
+    @Override
     protected final boolean handleGroupItemSelected(TwoStatePreference preference) {
         String title = preference.getTitle().toString();
         mSelectedKey = preference.getKey();
         if (Arrays.asList(EFFECT_TITLE_ARRAY).contains(title)) {
             mCarAudioManager.setEffectMode(getEffectMode(title));
+            handleSaveEffectSetting(title);
         }
 
         notifyCheckedKeyChanged();
         return true;
     }
 
-    protected TwoStatePreference createOption(int index) {
+    protected TwoStatePreference createEffectOption(int index) {
         CarUiRadioButtonPreference preference = new CarUiRadioButtonPreference(getContext());
         preference.setTitle(EFFECT_TITLE_ARRAY[index]);
         preference.setKey(EFFECT_KEY_ARRAY[index]);
@@ -175,7 +218,6 @@ public class EffectActionButtonsPreferenceController extends
 
     @Override
     protected final String getCurrentCheckedKey() {
-        Log.d(TAG, " selectedKey " + mSelectedKey);
         return mSelectedKey;
     }
 }
