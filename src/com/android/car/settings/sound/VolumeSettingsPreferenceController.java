@@ -88,7 +88,8 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
 
     // only handle stream_music
     private void syncCarVolumeToSystemVolume(int zoneId, int volumeGroupId) {
-        if (volumeGroupId != 0) {
+        if (volumeGroupId != 0 ||
+            (!mCarAudioManager.isAudioFeatureEnabled(AUDIO_FEATURE_DYNAMIC_ROUTING))) {
             return;
         }
         int streamType = AudioManager.STREAM_MUSIC;
@@ -106,7 +107,8 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
     }
 
     private void syncSystemVolumeToCarVolume(int zoneId, int volumeGroupId, int carVolume) {
-        if (volumeGroupId != 0) {
+        if (volumeGroupId != 0 ||
+            (!mCarAudioManager.isAudioFeatureEnabled(AUDIO_FEATURE_DYNAMIC_ROUTING))) {
             return;
         }
         int streamType = AudioManager.STREAM_MUSIC;
@@ -461,6 +463,10 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
     }
 
     private void updateVolumePreference(CarVolumeGroupInfo groupInfo, int eventTypes) {
+        if (groupInfo == null) {
+            return;
+        }
+
         int groupId = groupInfo.getId();
         for (VolumeSeekBarPreference volumePreference : mVolumePreferences) {
             Bundle extras = volumePreference.getExtras();
