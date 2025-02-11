@@ -21,6 +21,7 @@ import android.content.Context;
 import android.content.res.Resources;
 import android.icu.util.MeasureUnit;
 import android.car.media.CarAudioManager;
+import android.os.UserManager;
 import android.car.media.CarUpdateDspCallback;
 import android.util.Log;
 
@@ -53,12 +54,18 @@ public class UpdateProgressPreferenceController extends
     private CarAudioManager mCarAudioManager;
     private final Executor mExecutor;
     private Context mContext;
+    private final UserManager mUserManager;
 
     final CarUpdateDspCallback mCarUpdateDspCallback =
             new CarUpdateDspCallback() {
         @Override
         public void onDspUpdateProgress(int state, float progress) {
             updateCurrentDspUpdateProgress(state, progress);
+        }
+
+        @Override
+        public void onDspVersionChanged(String version) {
+            Log.d(TAG, "onDspVersionChanged version " + version);
         }
     };
 
@@ -80,11 +87,17 @@ public class UpdateProgressPreferenceController extends
         mExecutor = context.getMainExecutor();
         mCarAudioManager.registerCarDspUpdateProgressCallback(mExecutor,
                         mCarUpdateDspCallback);
+        mUserManager = UserManager.get(context);
     }
 
     @Override
     protected Class<ProgressBarPreference> getPreferenceType() {
         return ProgressBarPreference.class;
+    }
+
+    @Override
+    public int getDefaultAvailabilityStatus() {
+        return (mUserManager.isAdminUser() || mUserManager.isSystemUser()) ? AVAILABLE : DISABLED_FOR_PROFILE;
     }
 
     @Override

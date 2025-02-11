@@ -20,6 +20,8 @@ import android.car.drivingstate.CarUxRestrictions;
 import android.content.Context;
 import com.android.car.settings.R;
 import androidx.preference.Preference;
+import android.os.UserManager;
+import android.provider.Settings;
 
 import com.android.car.settings.common.PreferenceController;
 import com.android.car.settings.common.FragmentController;
@@ -30,15 +32,22 @@ import com.android.car.settings.common.FragmentController;
  */
 public class UpdateTitlePreferenceController extends PreferenceController<Preference> {
 
+    private final UserManager mUserManager;
     public UpdateTitlePreferenceController(Context context,
             String preferenceKey, FragmentController fragmentController,
             CarUxRestrictions uxRestrictions) {
         super(context, preferenceKey, fragmentController, uxRestrictions);
+        mUserManager = UserManager.get(context);
     }
 
     @Override
     protected Class<Preference> getPreferenceType() {
         return Preference.class;
+    }
+
+    @Override
+    public int getDefaultAvailabilityStatus() {
+        return (mUserManager.isAdminUser() || mUserManager.isSystemUser()) ? AVAILABLE : DISABLED_FOR_PROFILE;
     }
 
     @Override

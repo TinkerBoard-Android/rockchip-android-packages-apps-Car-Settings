@@ -22,6 +22,7 @@ import android.car.media.CarAudioManager;
 import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.UserHandle;
 import android.os.Looper;
 import android.util.SparseArray;
 import android.util.Log;
@@ -32,6 +33,10 @@ import androidx.annotation.StringRes;
 import androidx.annotation.VisibleForTesting;
 import androidx.annotation.XmlRes;
 import androidx.preference.PreferenceGroup;
+import android.os.UserManager;
+import android.content.ContentResolver;
+import android.provider.Settings;
+import android.os.SystemProperties;
 
 import com.android.car.settings.CarSettingsApplication;
 import com.android.car.settings.R;
@@ -69,6 +74,7 @@ public class EffectSettingsPreferenceController extends PreferenceController<Pre
     private final Executor mExecutor;
     private CarAudioManager mCarAudioManager;
     private Context mContext;
+    private final UserManager mUserManager;
 
 
     public EffectSettingsPreferenceController(Context context, String preferenceKey,
@@ -87,11 +93,17 @@ public class EffectSettingsPreferenceController extends PreferenceController<Pre
             }
         }
         mContext = context;
+        mUserManager = UserManager.get(context);
     }
 
     @Override
     protected Class<PreferenceGroup> getPreferenceType() {
         return PreferenceGroup.class;
+    }
+
+    @Override
+    public int getDefaultAvailabilityStatus() {
+        return (mUserManager.isAdminUser() || mUserManager.isSystemUser()) ? AVAILABLE : DISABLED_FOR_PROFILE;
     }
 
     @Override
@@ -138,9 +150,22 @@ public class EffectSettingsPreferenceController extends PreferenceController<Pre
     private EffectSeekBarPreference createEffectSeekBarPreference(int effectIndex) {
         EffectSeekBarPreference preference = new EffectSeekBarPreference(getContext());
         CarAudioManager carAudioManager = getCarAudioManager();
+        ContentResolver resolver = getContext().getContentResolver();
+        int effect_value = EFFECT_CONFIG_ARRAY[effectIndex];
+
+
+        try {
+            if ("true".equals(SystemProperties.get("ro.fw.mu.headless_system_user"))) {
+                effect_value = Settings.System.getIntForUser(resolver, EFFECT_TITLE_ARRAY[effectIndex], UserHandle.MIN_SECONDARY_USER_ID);
+            } else {
+                effect_value = Settings.System.getIntForUser(resolver, EFFECT_TITLE_ARRAY[effectIndex], UserHandle.myUserId());
+            }
+        } catch (Settings.SettingNotFoundException e) {
+            Log.e(TAG, "system setting not found for effect index: " + effectIndex, e);
+        }
 
         preference.setTitle(EFFECT_TITLE_ARRAY[effectIndex]);
-        preference.setValue(EFFECT_CONFIG_ARRAY[effectIndex]);
+        preference.setValue(effect_value);
         preference.setMin(MIN_EFFECT_CONFIG[effectIndex]);
         preference.setMax(MAX_EFFECT_CONFIG[effectIndex]);
         preference.setContinuousUpdate(true);
@@ -152,6 +177,7 @@ public class EffectSettingsPreferenceController extends PreferenceController<Pre
             int newEffectValue = (Integer) newValue;
             EFFECT_CONFIG_ARRAY[prefEffectIndex] = newEffectValue;
             float relativeValue = (float)(newEffectValue - (MAX_EFFECT_CONFIG[prefEffectIndex] / 2)) / (float)(MAX_EFFECT_CONFIG[prefEffectIndex] / 2);
+
             if (carAudioManager != null ) {
                 if (prefEffectIndex == BALANCE_LR_INDEX) {
                      Log.d(TAG, " left right value :" + relativeValue);
@@ -164,9 +190,12 @@ public class EffectSettingsPreferenceController extends PreferenceController<Pre
                     mCarAudioManager.setEffectConfig(EFFECT_CONFIG_ARRAY[0], EFFECT_CONFIG_ARRAY[1], EFFECT_CONFIG_ARRAY[2]);
                 }
 
+                if ("true".equals(SystemProperties.get("ro.fw.mu.headless_system_user"))) {
+                    Settings.System.putIntForUser(resolver, EFFECT_TITLE_ARRAY[effectIndex], newEffectValue, UserHandle.MIN_SECONDARY_USER_ID);
+                } else {
+                    Settings.System.putIntForUser(resolver,EFFECT_TITLE_ARRAY[effectIndex], newEffectValue, UserHandle.myUserId());
+                }
             }
-
-
             return true;
         });
         return preference;

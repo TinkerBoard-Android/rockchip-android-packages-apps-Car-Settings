@@ -27,7 +27,9 @@ import android.os.Handler;
 import android.os.Message;
 import android.os.UserHandle;
 import android.os.UserManager;
+import android.provider.Settings;
 import android.util.Log;
+
 
 import androidx.annotation.VisibleForTesting;
 import androidx.loader.app.LoaderManager;
@@ -90,7 +92,7 @@ public class UpdateActionButtonsPreferenceController extends
 
     private final String VERSION_UNKNOW = "unkown version";
     private final String STATUS_UNKNOW = "idel status";
-
+    private final UserManager mUserManager;
 
 
     public enum DspUpdateStatus {
@@ -144,6 +146,11 @@ public class UpdateActionButtonsPreferenceController extends
         public void onDspUpdateProgress(int state, float progress) {
             updateCurrentDspUpdateProgress(state, progress);
         }
+
+        @Override
+        public void onDspVersionChanged(String version) {
+            Log.d(TAG, "onDspVersionChanged version " + version);
+        }
     };
 
     public UpdateActionButtonsPreferenceController(Context context,
@@ -157,11 +164,17 @@ public class UpdateActionButtonsPreferenceController extends
         mExecutor = context.getMainExecutor();
         mCarAudioManager.registerCarDspUpdateProgressCallback(mExecutor,
                         mCarUpdateDspCallback);
+        mUserManager = UserManager.get(context);
     }
 
     @Override
     protected Class<PreferenceGroup> getPreferenceType() {
         return PreferenceGroup.class;
+    }
+
+    @Override
+    public int getDefaultAvailabilityStatus() {
+        return (mUserManager.isAdminUser() || mUserManager.isSystemUser()) ? AVAILABLE : DISABLED_FOR_PROFILE;
     }
 
     @Override
