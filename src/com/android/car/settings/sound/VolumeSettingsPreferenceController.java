@@ -44,6 +44,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.SparseArray;
 import android.widget.Toast;
+import android.media.AudioManager;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
@@ -85,6 +86,14 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
     private int mZoneId;
     private CarAudioManager mCarAudioManager;
     private Context mContext;
+    private int mLegacyGroupId;
+    // For legacy stream type based volume control.
+    // Values in STREAM_TYPES and STREAM_TYPE_USAGES should be aligned.
+    static final int[] STREAM_TYPES = new int[] {
+            AudioManager.STREAM_MUSIC,
+            AudioManager.STREAM_ALARM,
+            AudioManager.STREAM_RING
+    };
 
     // only handle stream_music
     private void syncCarVolumeToSystemVolume(int zoneId, int volumeGroupId) {
@@ -338,7 +347,7 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
         if (zoneId != getMyAudioZoneId()) {
             return;
         }
-
+        mLegacyGroupId = groupId;
         CarAudioManager carAudioManager = getCarAudioManager();
         if (carAudioManager != null) {
             updateVolumePreference(carAudioManager.getVolumeGroupInfo(zoneId, groupId), eventTypes);
@@ -428,8 +437,12 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
     }
 
     private int getMyAudioZoneId() {
-        return ((CarSettingsApplication) getContext().getApplicationContext())
+        if (!mCarAudioManager.isAudioFeatureEnabled(AUDIO_FEATURE_DYNAMIC_ROUTING)) {
+            return PRIMARY_AUDIO_ZONE;
+        } else {
+            return ((CarSettingsApplication) getContext().getApplicationContext())
                 .getMyAudioZoneId();
+        }
     }
 
     private CarAudioManager getCarAudioManager() {
@@ -467,26 +480,42 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
     }
 
     private void updateVolumePreference(CarVolumeGroupInfo groupInfo, int eventTypes) {
+        final int groupId;
+        final int currentVolume;
+        final int minVolume;
+        final int maxVolume;
+        final boolean isMuted;
+
         if (groupInfo == null) {
-            return;
+            groupId = mLegacyGroupId;
+            int streamType = STREAM_TYPES[groupId];
+            currentVolume = mAudioManager.getStreamVolume(streamType);
+            minVolume = mAudioManager.getStreamMinVolume(streamType);
+            maxVolume = mAudioManager.getStreamMaxVolume(streamType);
+            isMuted = mAudioManager.isStreamMute(streamType);
+        } else {
+            groupId = groupInfo.getId();
+            currentVolume = groupInfo.getVolumeGainIndex();
+            minVolume = groupInfo.getMinVolumeGainIndex();
+            maxVolume = groupInfo.getMaxVolumeGainIndex();
+            isMuted = groupInfo.isMuted();
         }
 
-        int groupId = groupInfo.getId();
         for (VolumeSeekBarPreference volumePreference : mVolumePreferences) {
             Bundle extras = volumePreference.getExtras();
             if (extras.getInt(VOLUME_GROUP_KEY) == groupId) {
                 mUiHandler.post(() -> {
                     if ((eventTypes & EVENT_TYPE_VOLUME_GAIN_INDEX_CHANGED) != 0) {
-                        volumePreference.setValue(groupInfo.getVolumeGainIndex());
+                        volumePreference.setValue(currentVolume);
                     }
                     if ((eventTypes & EVENT_TYPE_MUTE_CHANGED) != 0) {
-                        volumePreference.setIsMuted(groupInfo.isMuted());
+                        volumePreference.setIsMuted(isMuted);
                     }
                     if ((eventTypes & EVENT_TYPE_VOLUME_MIN_INDEX_CHANGED) != 0) {
-                        volumePreference.setMin(groupInfo.getMinVolumeGainIndex());
+                        volumePreference.setMin(minVolume);
                     }
                     if ((eventTypes & EVENT_TYPE_VOLUME_MAX_INDEX_CHANGED) != 0) {
-                        volumePreference.setMax(groupInfo.getMaxVolumeGainIndex());
+                        volumePreference.setMax(maxVolume);
                     }
                 });
                 break;
