@@ -72,6 +72,7 @@ public class FallbackHome extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        android.util.Log.d(FallbackHome.class.getName(), "FallbackHome onCreate!!!!");
 
         // Set ourselves totally black before the device is provisioned
         mProvisioned = Settings.Global.getInt(getContentResolver(),
@@ -117,6 +118,7 @@ public class FallbackHome extends Activity {
 
         registerReceiver(mReceiver, new IntentFilter(Intent.ACTION_USER_UNLOCKED));
         maybeFinish();
+        android.util.Log.d(FallbackHome.class.getName(), "FallbackHome onCreate end!!!!");
     }
 
     @Override

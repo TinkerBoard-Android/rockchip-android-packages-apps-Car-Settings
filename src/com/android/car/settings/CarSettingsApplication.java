@@ -27,6 +27,7 @@ import android.car.CarOccupantZoneManager.OccupantZoneConfigChangeListener;
 import android.car.CarOccupantZoneManager.OccupantZoneInfo;
 import android.car.media.CarAudioManager;
 import android.view.Display;
+import android.util.Log;
 
 import androidx.annotation.GuardedBy;
 
@@ -62,6 +63,7 @@ public class CarSettingsApplication extends Application {
      * Listener to monitor the Lifecycle of car service.
      */
     private final CarServiceLifecycleListener mCarServiceLifecycleListener = (car, ready) -> {
+        Log.d("Rockchip", "CarSettingsApplication onCreate! CarServiceLifecycleListener ready = " + ready);
         if (!ready) {
             mCarOccupantZoneManager = null;
             synchronized (mCarAudioManagerLock) {
@@ -86,9 +88,14 @@ public class CarSettingsApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        Log.d("Rockchip", "CarSettingsApplication onCreate!");
 
-        Car.createCar(this, /* handler= */ null , Car.CAR_WAIT_TIMEOUT_WAIT_FOREVER,
-                mCarServiceLifecycleListener);
+        new Thread(() -> {
+            // Initialize CarService
+            Log.d("Rockchip", "CarSettingsApplication onCreate! CarService will be init!!!");
+            Car.createCar(this, /* handler= */ null, 500, mCarServiceLifecycleListener);
+        }).start();
+        Log.d("Rockchip", "CarSettingsApplication onCreate end!!");
     }
 
     /**
