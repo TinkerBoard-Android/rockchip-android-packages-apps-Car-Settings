@@ -95,46 +95,6 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
             AudioManager.STREAM_RING
     };
 
-    // only handle stream_music
-    private void syncCarVolumeToSystemVolume(int zoneId, int volumeGroupId) {
-        boolean isFixVolume = mAudioManager.isVolumeFixed();
-        if (volumeGroupId != 0 || isFixVolume ||
-            (!mCarAudioManager.isAudioFeatureEnabled(AUDIO_FEATURE_DYNAMIC_ROUTING))) {
-            return;
-        }
-
-        int streamType = AudioManager.STREAM_MUSIC;
-        int currentStreamVolume = mAudioManager.getStreamVolume(streamType);
-        int minStreamVolume = mAudioManager.getStreamMinVolume(streamType);
-        int maxStreamVolume = mAudioManager.getStreamMaxVolume(streamType);
-        int currentCarVolume = mCarAudioManager.getGroupVolume(zoneId, volumeGroupId);
-        int minCarVolume = mCarAudioManager.getGroupMinVolume(zoneId, volumeGroupId);
-        int maxCarVolume = mCarAudioManager.getGroupMaxVolume(zoneId, volumeGroupId);
-        int transCarVolume = minCarVolume + (int)((float)(currentStreamVolume  - minStreamVolume) / (float)(maxStreamVolume - minStreamVolume) * (maxCarVolume - minCarVolume));
-        if (Math.abs(transCarVolume - currentCarVolume) > 1) {
-            setGroupVolume(volumeGroupId, transCarVolume);
-        }
-
-    }
-
-    private void syncSystemVolumeToCarVolume(int zoneId, int volumeGroupId, int carVolume) {
-        boolean isFixVolume = mAudioManager.isVolumeFixed();
-        if (volumeGroupId != 0 || isFixVolume ||
-            (!mCarAudioManager.isAudioFeatureEnabled(AUDIO_FEATURE_DYNAMIC_ROUTING))) {
-            return;
-        }
-
-        int streamType = AudioManager.STREAM_MUSIC;
-        int streamVolume = mAudioManager.getStreamVolume(streamType);
-        int minStreamVolume = mAudioManager.getStreamMinVolume(streamType);
-        int maxStreamVolume = mAudioManager.getStreamMaxVolume(streamType);
-        int minCarVolume = mCarAudioManager.getGroupMinVolume(zoneId, volumeGroupId);
-        int maxCarVolume = mCarAudioManager.getGroupMaxVolume(zoneId, volumeGroupId);
-        int transStreamVolume = minStreamVolume + (int)((float)(carVolume  - minCarVolume) / (float)(maxCarVolume - minCarVolume) * (maxStreamVolume - minStreamVolume));
-        if (Math.abs(transStreamVolume - streamVolume) > 1) {
-            mAudioManager.setStreamVolume(streamType, transStreamVolume, 0);
-        }
-    }
 
     @VisibleForTesting
     final CarAudioManager.CarVolumeCallback mVolumeChangeCallback =
@@ -306,7 +266,6 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
         CarAudioManager carAudioManager = getCarAudioManager();
         try {
             if (carAudioManager != null) {
-                syncCarVolumeToSystemVolume(zoneId, volumeGroupId);
                 preference.setValue(carAudioManager.getGroupVolume(zoneId, volumeGroupId));
                 preference.setMin(carAudioManager.getGroupMinVolume(zoneId, volumeGroupId));
                 preference.setMax(carAudioManager.getGroupMaxVolume(zoneId, volumeGroupId));
@@ -324,7 +283,6 @@ public class VolumeSettingsPreferenceController extends PreferenceController<Pre
             int prefGroup = pref.getExtras().getInt(VOLUME_GROUP_KEY);
             int prefUsage = pref.getExtras().getInt(VOLUME_USAGE_KEY);
             int newVolume = (Integer) newValue;
-            syncSystemVolumeToCarVolume(zoneId, prefGroup, newVolume);
             setGroupVolume(prefGroup, newVolume);
             if (carAudioManager != null
                     && (!carAudioManager.isAudioFeatureEnabled(AUDIO_FEATURE_DYNAMIC_ROUTING)

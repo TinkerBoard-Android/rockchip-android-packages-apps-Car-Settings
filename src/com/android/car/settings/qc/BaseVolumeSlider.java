@@ -154,23 +154,6 @@ public abstract class BaseVolumeSlider extends SettingsQCItem {
     }
 
 
-    private void syncSystemVolumeToCarVolume(int zoneId, int volumeGroupId, int carVolume) {
-        if (volumeGroupId != 0) {
-            return;
-        }
-        CarAudioManager mCarAudioManager = getCarAudioManager();
-        int streamType = AudioManager.STREAM_MUSIC;
-        int streamVolume = mAudioManager.getStreamVolume(streamType);
-        int minStreamVolume = mAudioManager.getStreamMinVolume(streamType);
-        int maxStreamVolume = mAudioManager.getStreamMaxVolume(streamType);
-        int minCarVolume = mCarAudioManager.getGroupMinVolume(zoneId, volumeGroupId);
-        int maxCarVolume = mCarAudioManager.getGroupMaxVolume(zoneId, volumeGroupId);
-        int transStreamVolume = minStreamVolume + (int)((float)(carVolume  - minCarVolume) / (float)(maxCarVolume - minCarVolume) * (maxStreamVolume - minStreamVolume));
-        if (Math.abs(transStreamVolume - streamVolume) > 1) {
-            mAudioManager.setStreamVolume(streamType, transStreamVolume, 0);
-        }
-    }
-
     private void setGroupVolume(int volumeGroupId, int newVolume) {
         CarAudioManager carAudioManager = getCarAudioManager();
         int zoneId = getMyAudioZoneId();
@@ -178,7 +161,6 @@ public abstract class BaseVolumeSlider extends SettingsQCItem {
             return;
         }
         try {
-            syncSystemVolumeToCarVolume(zoneId, volumeGroupId, newVolume);
             carAudioManager.setGroupVolume(zoneId, volumeGroupId, newVolume,
                     QC_VOLUME_SELF_CHANGE);
         } catch (CarNotConnectedException e) {
