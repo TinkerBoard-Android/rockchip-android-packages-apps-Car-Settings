@@ -37,6 +37,7 @@ import com.android.car.settings.applications.ApplicationsSettingsFragment;
 import com.android.car.settings.applications.AppsFragment;
 import com.android.car.settings.applications.assist.AssistantAndVoiceFragment;
 import com.android.car.settings.applications.defaultapps.DefaultAutofillPickerFragment;
+import com.android.car.settings.applications.specialaccess.ManagerExternalStorageFragment;
 import com.android.car.settings.applications.specialaccess.ModifySystemSettingsFragment;
 import com.android.car.settings.applications.specialaccess.NotificationAccessFragment;
 import com.android.car.settings.applications.specialaccess.PremiumSmsAccessFragment;
@@ -630,13 +631,24 @@ public class CarSettingActivities {
     }
 
     /**
-     * Captions Activity.
+     * ManageExternalSourcesActivity Activity.
      */
     public static class ManageExternalSourcesActivity extends BaseCarSettingsActivity {
         @Nullable
         @Override
         protected Fragment getInitialFragment() {
             return new RequestInstallPackageFragment();
+        }
+    }
+
+    /**
+     * ManageExternalStorageActivity Activity.
+     */
+    public static class ManageExternalStorageActivity extends BaseCarSettingsActivity {
+        @Nullable
+        @Override
+        protected Fragment getInitialFragment() {
+            return new ManagerExternalStorageFragment();
         }
     }
 

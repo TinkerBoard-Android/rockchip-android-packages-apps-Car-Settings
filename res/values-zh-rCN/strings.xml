@@ -895,4 +895,8 @@
 
     <string name="keywords_install_other_apps" msgid="563895867658775580">"安装应用 未知来源"</string>
     <string name="install_all_warning" msgid="2348262609815354500">"您的设备和个人数据更容易受到未知应用的攻击。安装来自该来源的应用即表示，您同意对因使用这些应用可能导致的设备损坏或数据丢失问题承担责任。"</string>
+    <string name="manage_external_storage_title" msgid="8139593207533811077">"所有文件访问权限"</string>
+    <string name="permit_manage_external_storage" msgid="1776899171934627417">"授予管理所有文件的权限"</string>
+    <string name="allow_manage_external_storage_description" msgid="4288250228151617611">"允许此应用读取、修改和删除此设备或任何已连接存储卷上的所有文件。如果您授予该权限，应用无需明确通知您即可访问文件。"</string>
+    <string name="filter_manage_external_storage" msgid="6751640571715343804">"可以访问所有文件"</string>
 </resources>

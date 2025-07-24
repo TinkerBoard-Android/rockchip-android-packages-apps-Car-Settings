@@ -51,6 +51,11 @@
         android:title="@string/keywords_install_other_apps"
         settings:controller="com.android.car.settings.common.DefaultRestrictionsPreferenceController"/>
     <Preference
+        android:fragment="com.android.car.settings.applications.specialaccess.ManagerExternalStorageFragment"
+        android:key="@string/pk_manager_external_storage_detail"
+        android:title="@string/manage_external_storage_title"
+        settings:controller="com.android.car.settings.common.DefaultRestrictionsPreferenceController"/>
+    <Preference
         android:key="@string/pk_more_special_access"
         android:title="@string/more_special_access_title"
         settings:controller="com.android.car.settings.applications.specialaccess.MoreSpecialAccessPreferenceController"/>

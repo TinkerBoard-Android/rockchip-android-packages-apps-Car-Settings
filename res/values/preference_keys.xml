@@ -298,6 +298,11 @@
     <string name="pk_request_install_package_controller_description" translatable="false">
         request_install_package_controller_description
     </string>
+    <string name="pk_manager_external_storage_detail" translatable="false">manager_external_storage_detail</string>
+    <string name="pk_manager_external_storage_detail_controller" translatable="false">manager_external_storage_detail_controler</string>
+    <string name="pk_manager_external_storage_detail_controller_description" translatable="false">
+        manager_external_storage_detail_controller_description
+    </string>
 
     <!-- Accounts -->
     <string name="pk_account_list" translatable="false">account_list</string>

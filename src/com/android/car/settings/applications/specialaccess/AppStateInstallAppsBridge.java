@@ -34,8 +34,9 @@ import com.android.settingslib.applications.ApplicationsState.AppFilter;
 import java.util.List;
 
 /**
- * Bridges the value of {@link SmsManager#getPremiumSmsConsent(String)} into the {@link
- * ApplicationsState.AppEntry#extraInfo} for each entry's package name.
+ * Connects app op info to the AppEntryListManager. Wraps around the generic AppEntryListManager
+ * class to tailor to the semantics of {@link AppOpsManager#OP_REQUEST_INSTALL_PACKAGES}
+ * Also provides app filters that can use the info.
  */
 public class AppStateInstallAppsBridge implements AppEntryListManager.ExtraInfoBridge {
 
